@@ -7,7 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
-using StarCitizen.LocalTelemetry;
+using ROBdk97.ScLocalTelemetry.Models;
 
 namespace StarCitizenOverlay;
 

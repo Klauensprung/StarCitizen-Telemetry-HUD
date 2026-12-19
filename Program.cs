@@ -12,7 +12,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using StarCitizen.LocalTelemetry;
+using ROBdk97.ScLocalTelemetry.Models;
 using Forms = System.Windows.Forms;
 
 namespace StarCitizenOverlay;

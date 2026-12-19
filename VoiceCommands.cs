@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 using System.Windows.Threading;
 using System.Windows.Input;
 using NAudio.Wave;
-using StarCitizen.LocalTelemetry;
+using ROBdk97.ScLocalTelemetry;
 
 namespace StarCitizenOverlay;
 

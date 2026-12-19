@@ -10,7 +10,10 @@ using System.Reflection;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using StarCitizen.LocalTelemetry;
+using ROBdk97.ScLocalTelemetry.Client;
+using ROBdk97.ScLocalTelemetry.Models;
+using ROBdk97.ScLocalTelemetry.Setup;
+using ROBdk97.ScLocalTelemetry.Streaming;
 
 namespace StarCitizenOverlay;
 
@@ -76,6 +79,18 @@ sealed class Layout
     }
 }
 
+static class TelemetryClientFactory
+{
+    public static async Task<StarCitizenTelemetryClient> CreateAsync(CancellationToken cancellationToken)
+    {
+        var credential = await TelemetryProfilePassphrase.FindAsync(cancellationToken).ConfigureAwait(false)
+            ?? throw new InvalidOperationException("No valid telemetry passphrase was found in the local Star Citizen profile.");
+        return new StarCitizenTelemetryClient(
+            new StarCitizenTelemetryOptions { Passphrase = credential.Passphrase.Value },
+            logger: null);
+    }
+}
+
 sealed class Feed
 {
     public const string Ammo = "Weapons.Countermeasures.TotalAmount";
@@ -109,7 +124,7 @@ sealed class Feed
         {
             try
             {
-                using var client = new StarCitizenTelemetryClient();
+                using var client = await TelemetryClientFactory.CreateAsync(token).ConfigureAwait(false);
                 await foreach (var update in client.ObserveTelemetryAsync(cancellationToken: token).ConfigureAwait(false))
                 {
                     switch (update.Kind)

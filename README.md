@@ -18,7 +18,7 @@ Use the .NET 11 SDK to build both Windows targets. The .NET 10 SDK can build the
 dotnet run --framework net10.0-windows -- --demo
 ```
 
-For live telemetry, remove `--demo`, set the Windows user variable `GRPC_CLIENT_SERVER_ENABLED=true`, and add `server.game.telemetry.enabled = 1` to the game channel’s `user.cfg`. Restart the RSI Launcher and game, then use borderless or windowed mode. [Telemetry setup guide](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/setup.md)
+For live telemetry, run without `--demo` and enable **Game Telemetry** in Star Citizen’s FOIP settings (also enable **Game Telemetry Actions** for in-game hotkeys). The HUD reads the passphrase from the local Star Citizen profile automatically; it does not need an environment variable or save the passphrase in HUD settings. Use borderless or windowed mode. [Telemetry setup guide](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/setup.md)
 
 ## Controls
 
