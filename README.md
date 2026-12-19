@@ -32,6 +32,8 @@ For live telemetry, run without `--demo` and enable **Game Telemetry** in Star C
 
 Create groups with **Overlay group** and expand or collapse them with their arrows. Use **Telemetry explorer** to browse fields and preview widgets. **Edit state rules** maps states to colors, circles, and optional text. Game-action hotkeys require a build that advertises those actions.
 
+Use **Flight HUD template** to add an editable, transparent flight layout: a degree heading bar with a compass rose, current location and tracked-contract details across the top, speed/G and altitude/radar-altitude/vertical-speed tapes, compact ship-health and shield-face gauges, boost/fuel bars, operator mode, gear, pressure, lights, and quantum-travel destination/ETA/distance. Contract details include the giver, objective, and objective progress when reported. The QT-state indicator appears only while idle; retracted or unreported landing gear and inactive operator modes are omitted. Use **Regenerate Flight HUD** to replace generated template widgets without manually deleting them; custom widgets in the group are preserved. You can add fields from **Browse telemetry**, change formats/ranges, and move the whole group or individual instruments. Flight values use the game's wire units: speed and vertical speed are m/s, altitude is metres, and heading is degrees. The compass rose indicates the ship's nose direction; the typed telemetry API does not expose XYZ velocity (or a velocity vector for drift direction), pitch/roll attitude, or target/aiming-pip data.
+
 ## Screenshots
 
 ![Telemetry explorer showing sample player health](docs/screenshots/telemetry-explorer.png)
