@@ -31,6 +31,10 @@ static class Program
         }
         StartMenuShortcut.EnsureForCurrentUser();
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        app.Resources.MergedDictionaries.Add(new ResourceDictionary
+        {
+            Source = new Uri("pack://application:,,,/StarCitizenOverlay;component/HudControls.xaml", UriKind.Absolute)
+        });
         var window = new Controller(args.Contains("--demo"), args.Contains("--explorer"), args.Contains("--hotkeys"), args.Contains("--voice"));
         app.MainWindow = window;
         var registration = ThreadPool.RegisterWaitForSingleObject(wake, (_, _) =>
