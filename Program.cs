@@ -12,7 +12,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using StarCitizen.LocalTelemetry;
+using ROBdk97.ScLocalTelemetry.Models;
 using Forms = System.Windows.Forms;
 
 namespace StarCitizenOverlay;
@@ -31,6 +31,10 @@ static class Program
         }
         StartMenuShortcut.EnsureForCurrentUser();
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        app.Resources.MergedDictionaries.Add(new ResourceDictionary
+        {
+            Source = new Uri("pack://application:,,,/StarCitizenOverlay;component/HudControls.xaml", UriKind.Absolute)
+        });
         var window = new Controller(args.Contains("--demo"), args.Contains("--explorer"), args.Contains("--hotkeys"), args.Contains("--voice"));
         app.MainWindow = window;
         var registration = ThreadPool.RegisterWaitForSingleObject(wake, (_, _) =>
@@ -49,6 +53,46 @@ static class Program
 
 sealed class Controller : Window
 {
+    private const string FlightHudTemplateKey = "flight-hud";
+    private static readonly HashSet<string> FlightHudTemplateFields = new(StringComparer.Ordinal)
+    {
+        "Vehicle.Flight.Instruments.Speed",
+        "Vehicle.Flight.Instruments.GMeter",
+        "Vehicle.Flight.Instruments.Heading",
+        "Vehicle.Flight.Instruments.Altitude",
+        "Vehicle.Flight.Instruments.RadarAltitude",
+        "Vehicle.Flight.Instruments.VerticalSpeed",
+        "Vehicle.Flight.Instruments.Boost.Output",
+        "Vehicle.Flight.Instruments.Boost.Reserves",
+        "Vehicle.Flight.Instruments.HydrogenFuel",
+        "Vehicle.Flight.Instruments.ReportedQuantumFuel",
+        "Vehicle.Flight.Instruments.AtmosphericDensity",
+        "Vehicle.ReportedHealth",
+        "Vehicle.Shields",
+        "Vehicle.Shields.Level",
+        "Actor.Pressure",
+        "Vehicle.MasterMode.Mode",
+        "Vehicle.Flight.LandingGear",
+        "Vehicle.LightsOn",
+        "Vehicle.Flight.Settings.Coupled.Active",
+        "Vehicle.Flight.Settings.Esp.Active",
+        "Vehicle.Flight.Settings.GSafe.Active",
+        "Vehicle.Flight.Settings.GSafeDisabledByBoost",
+        "Vehicle.Flight.Instruments.Boost.Engaged",
+        "Vehicle.Flight.IsLanded",
+        "Vehicle.QuantumTravel.State",
+        "Vehicle.QuantumTravel.Destination.DisplayName",
+        "Vehicle.QuantumTravel.EtaSeconds",
+        "Vehicle.QuantumTravel.RemainingDistanceMeters",
+        "Vehicle.Flight.Settings.AdvancedHudScm",
+        "Vehicle.Flight.Settings.AdvancedHudNav",
+        "Vehicle.Flight.Settings.AdvancedHudLabels",
+        "Vehicle.Annunciators.Shields",
+        "Actor.State.OperatorMode",
+        "Actor.State.Location",
+        "Actor.State.TrackedContract"
+    };
+
     private readonly Feed feed;
     private readonly StateCatalog stateCatalog;
     private readonly GameHotkeys gameHotkeys;
@@ -71,6 +115,7 @@ sealed class Controller : Window
     private readonly CheckBox percent = new() { Content = "Show value as a percentage of the range" };
     private readonly TextBlock connection = new(), mode = new(), notice = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Button editButton, hideButton, applyButton, discardButton, removeButton;
+    private readonly Button flightHudButton;
     private readonly Button stateRulesButton;
     private StateRule[] draftRules = [];
     private readonly Border preview = new();
@@ -163,6 +208,7 @@ sealed class Controller : Window
         DockPanel.SetDock(listActions, Dock.Bottom);
         navigation.Children.Add(listActions);
         AddButton(listActions, "+ Add widget", AddWidget);
+        flightHudButton = AddButton(listActions, "+ Flight HUD template", AddFlightHud);
         removeButton = AddButton(listActions, "Remove selected", RemoveWidget);
         widgets.Background = Brushes.Transparent;
         widgets.BorderThickness = new Thickness(0);
@@ -238,9 +284,28 @@ sealed class Controller : Window
         AddPair(range, "Unit suffix", unit, "Decimal places (0–4)", decimals);
         var appearance = AddGroup(form, "Appearance and size", false);
         AddPair(appearance, "Accent color", color, "Opacity (10–100%)", opacity);
-        AddPair(appearance, "Width (120–800)", width, "Height (64–450)", height);
+        AddPair(appearance, "Width (120–800)", width, "Height (48–450)", height);
         form.AddHandler(System.Windows.Controls.Primitives.TextBoxBase.TextChangedEvent, new TextChangedEventHandler((_, _) => UpdateDraft()));
-        display.SelectionChanged += (_, _) => UpdateDraft();
+        display.SelectionChanged += (_, _) =>
+        {
+            if (!loadingWidget && height.Text == "68" && display.SelectedItem is Display.Dial)
+                height.Text = "150";
+            else if (!loadingWidget && height.Text == "68" && display.SelectedItem is Display.Compass)
+            {
+                height.Text = "124";
+                if (width.Text == "240") width.Text = "124";
+            }
+            else if (!loadingWidget && height.Text == "68" && display.SelectedItem is Display.HeadingBar)
+            {
+                height.Text = "76";
+                if (width.Text == "240") width.Text = "320";
+            }
+            else if (!loadingWidget && height.Text == "68" && display.SelectedItem is Display.Tape)
+                height.Text = "300";
+            else if (!loadingWidget && height.Text == "68" && display.SelectedItem is Display.Shield)
+                height.Text = "64";
+            UpdateDraft();
+        };
         color.ColorPicked += (_, _) => UpdateDraft();
         field.SelectionChanged += (_, _) => Dispatcher.BeginInvoke(UpdateDraft, DispatcherPriority.Background);
         group.SelectionChanged += (_, _) => Dispatcher.BeginInvoke(UpdateDraft, DispatcherPriority.Background);
@@ -280,6 +345,7 @@ sealed class Controller : Window
 
         RefreshFields();
         RebuildList(layout.Widgets.FirstOrDefault());
+        UpdateFlightHudButton();
         SourceInitialized += (_, _) => RegisterHotkeys();
         Loaded += (_, _) =>
         {
@@ -541,6 +607,178 @@ sealed class Controller : Window
         InsertWidget(new Widget());
     }
 
+    private void AddFlightHud()
+    {
+        foreach (var widget in FindFlightHudTemplateWidgets())
+            layout.Widgets.Remove(widget);
+
+        Rect area = SystemParameters.WorkArea;
+        double centerX = area.Left + area.Width / 2;
+        double centerY = area.Top + area.Height / 2;
+        double instrumentTop = centerY - 130;
+        const int tapeWidth = 120, tapeHeight = 260, tapeGap = 12;
+        double rightTapeX = area.Right - (3 * tapeWidth + 2 * tapeGap) - 24;
+        const int headingBarWidth = 320, headingBarHeight = 76, compassSize = 124, headingGap = 12;
+        double headingGroupWidth = headingBarWidth + headingGap + compassSize;
+        double headingGroupLeft = centerX - headingGroupWidth / 2;
+        double infoWidth = Math.Min(480, Math.Max(150, (area.Width - headingGroupWidth - 64) / 2));
+        double infoY = area.Top + 18;
+        string group = "Flight HUD";
+        for (int copy = 2; layout.Widgets.Any(widget => Layout.SameGroup(widget.Group, group)); copy++)
+            group = $"Flight HUD {copy}";
+
+        const int statusHeight = 48, statusGap = 6;
+
+        Widget Create(string path, string name, Display format, double x, double y,
+            int width, int height, double minimum = 0, double maximum = 100, string unit = "",
+            bool showPercent = false, int decimals = 0, bool status = false, bool hideTitle = false) => new()
+        {
+            Field = path,
+            Label = name,
+            Group = group,
+            TemplateKey = FlightHudTemplateKey,
+            HideTitle = hideTitle,
+            Display = format,
+            Min = minimum,
+            Max = maximum,
+            Unit = unit,
+            ShowPercent = showPercent,
+            Decimals = decimals,
+            Width = width,
+            Height = height,
+            X = Math.Clamp(x, area.Left + 8, Math.Max(area.Left + 8, area.Right - width - 8)),
+            Y = Math.Clamp(y, area.Top + 8, Math.Max(area.Top + 8,
+                area.Bottom - height - (status ? 8 : statusHeight + 18)))
+        };
+
+        var widgets = new List<Widget>
+        {
+            Create("Vehicle.MasterMode.Mode", "Flight mode", Display.Text,
+                area.Left + area.Width * .17, instrumentTop - 84, tapeWidth, 36, hideTitle: true),
+            Create("Actor.State.OperatorMode", "Operator mode", Display.Text,
+                area.Left + area.Width * .17, instrumentTop - 44, tapeWidth, 42),
+            Create("Vehicle.Flight.Instruments.Speed", "Speed", Display.Tape,
+                area.Left + area.Width * .17, instrumentTop, tapeWidth, tapeHeight, 0, 1500, "m/s", decimals: 0),
+            Create("Vehicle.Flight.Instruments.GMeter", "G force", Display.Dial,
+                area.Left + area.Width * .06, centerY - 60, 120, 120, 0, 9, "G", decimals: 1),
+            Create("Vehicle.ReportedHealth", "Ship health", Display.Bar,
+                area.Left + area.Width * .06, centerY + 72, 134, 46, 0, 1, showPercent: true),
+            Create("Vehicle.Shields", "Shields", Display.Shield,
+                area.Left + area.Width * .06, centerY + 124, 134, 64),
+            Create("Actor.State.Location", "Current location", Display.Text,
+                area.Left + 16, infoY, (int)infoWidth, 88),
+            Create("Actor.State.TrackedContract", "Current contract", Display.Text,
+                area.Right - infoWidth - 16, infoY, (int)infoWidth, 88),
+            Create("Vehicle.Flight.Instruments.Heading", "Ship heading", Display.HeadingBar,
+                headingGroupLeft, area.Top + 8 + (compassSize - headingBarHeight) / 2,
+                headingBarWidth, headingBarHeight, 0, 360, "°", decimals: 0),
+            Create("Vehicle.Flight.Instruments.Heading", "Compass", Display.Compass,
+                headingGroupLeft + headingBarWidth + headingGap, area.Top + 8,
+                compassSize, compassSize, 0, 360, "°", decimals: 0),
+            Create("Vehicle.Flight.Instruments.Altitude", "Altitude", Display.Tape,
+                rightTapeX, instrumentTop, tapeWidth, tapeHeight, 0, 30000, "m", decimals: 0),
+            Create("Vehicle.Flight.Instruments.RadarAltitude", "Radar altitude", Display.Tape,
+                rightTapeX + tapeWidth + tapeGap, instrumentTop, tapeWidth, tapeHeight, 0, 2000, "m", decimals: 0),
+            Create("Vehicle.Flight.Instruments.VerticalSpeed", "Vertical speed", Display.Tape,
+                rightTapeX + (tapeWidth + tapeGap) * 2, instrumentTop, tapeWidth, tapeHeight, -100, 100, "m/s", decimals: 0),
+            Create("Vehicle.Flight.Instruments.Boost.Output", "Boost output", Display.Bar,
+                area.Right - 150, area.Top + 110, 134, 46, 0, 1, showPercent: true),
+            Create("Vehicle.Flight.Instruments.Boost.Reserves", "Boost reserve", Display.Bar,
+                area.Right - 150, area.Top + 162, 134, 46, 0, 1, showPercent: true),
+            Create("Vehicle.Flight.Instruments.HydrogenFuel", "Hydrogen fuel", Display.Bar,
+                area.Right - 150, area.Top + 214, 134, 46, 0, 1, showPercent: true),
+            Create("Vehicle.Flight.Instruments.ReportedQuantumFuel", "Quantum fuel", Display.Bar,
+                area.Right - 150, area.Top + 266, 134, 46, 0, 1, showPercent: true)
+        };
+
+        (string Field, string Label, string Unit)[] flightStatusFields =
+        [
+            ("Vehicle.Flight.Settings.Coupled.Active", "Coupled", ""),
+            ("Vehicle.Flight.Settings.Esp.Active", "ESP", ""),
+            ("Vehicle.Flight.Settings.GSafe.Active", "G-Safe", ""),
+            ("Vehicle.Flight.Settings.GSafeDisabledByBoost", "G-Safe / boost", ""),
+            ("Vehicle.Flight.Instruments.Boost.Engaged", "Boost", ""),
+            ("Vehicle.LightsOn", "Lights", ""),
+            ("Vehicle.Flight.LandingGear", "Landing gear", ""),
+            ("Vehicle.Flight.IsLanded", "Landed", "")
+        ];
+        (string Field, string Label, string Unit)[] travelStatusFields =
+        [
+            ("Vehicle.QuantumTravel.State", "QT state", ""),
+            ("Vehicle.QuantumTravel.Destination.DisplayName", "QT destination", ""),
+            ("Vehicle.QuantumTravel.EtaSeconds", "QT ETA", ""),
+            ("Vehicle.QuantumTravel.RemainingDistanceMeters", "QT distance", "m"),
+            ("Actor.Pressure", "Pressure", "atm"),
+            ("Vehicle.Flight.Instruments.AtmosphericDensity", "Air density", "kg/m^3")
+        ];
+        const int flightColumns = 5, travelColumns = 3;
+        double sectionGap = Math.Min(120, area.Width * .08);
+        double statusWidth = Math.Min(160,
+            (area.Width - 48 - sectionGap - statusGap * (flightColumns + travelColumns - 2)) /
+            (flightColumns + travelColumns));
+        double flightWidth = flightColumns * statusWidth + (flightColumns - 1) * statusGap;
+        double travelWidth = travelColumns * statusWidth + (travelColumns - 1) * statusGap;
+        double flightLeft = area.Left + 24;
+        double travelLeft = area.Right - 24 - travelWidth;
+        int statusRows = Math.Max(
+            (flightStatusFields.Length + flightColumns - 1) / flightColumns,
+            (travelStatusFields.Length + travelColumns - 1) / travelColumns);
+        double statusY = area.Bottom - statusHeight * statusRows - statusGap * (statusRows - 1) - 8;
+
+        void AddStatusGroup((string Field, string Label, string Unit)[] fields, int columns,
+            double groupLeft, double groupWidth, bool alignRight)
+        {
+            for (int i = 0; i < fields.Length; i++)
+            {
+                var (path, label, unit) = fields[i];
+                int row = i / columns, column = i % columns;
+                int cellsInRow = Math.Min(columns, fields.Length - row * columns);
+                double rowWidth = cellsInRow * statusWidth + (cellsInRow - 1) * statusGap;
+                double rowLeft = alignRight ? groupLeft + groupWidth - rowWidth : groupLeft;
+                widgets.Add(Create(path, label, Display.Text,
+                    rowLeft + column * (statusWidth + statusGap), statusY + row * (statusHeight + statusGap),
+                    (int)statusWidth, statusHeight, unit: unit, status: true));
+            }
+        }
+        AddStatusGroup(flightStatusFields, flightColumns, flightLeft, flightWidth, alignRight: false);
+        AddStatusGroup(travelStatusFields, travelColumns, travelLeft, travelWidth, alignRight: true);
+
+        collapsedGroups.Remove(group);
+        layout.Widgets.AddRange(widgets);
+        RebuildList(widgets[0]);
+        RebuildHud();
+        Save();
+        UpdateFlightHudButton();
+    }
+
+    private Widget[] FindFlightHudTemplateWidgets()
+    {
+        var marked = layout.Widgets.Where(widget => widget.TemplateKey == FlightHudTemplateKey).ToList();
+        var legacyGroups = layout.Widgets
+            .Where(widget => string.IsNullOrEmpty(widget.TemplateKey) &&
+                IsLegacyFlightHudGroup(widget.Group) && FlightHudTemplateFields.Contains(widget.Field))
+            .GroupBy(widget => widget.Group, StringComparer.OrdinalIgnoreCase)
+            .Where(group => group.Select(widget => widget.Field).Distinct(StringComparer.Ordinal).Count() >= 4)
+            .Select(group => group.Key)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        marked.AddRange(layout.Widgets.Where(widget => string.IsNullOrEmpty(widget.TemplateKey) &&
+            legacyGroups.Contains(widget.Group) && FlightHudTemplateFields.Contains(widget.Field)));
+        return marked.Distinct().ToArray();
+    }
+
+    private static bool IsLegacyFlightHudGroup(string group)
+    {
+        if (string.Equals(group, "Flight HUD", StringComparison.OrdinalIgnoreCase)) return true;
+        const string prefix = "Flight HUD ";
+        return group.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
+            int.TryParse(group.AsSpan(prefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out int number) &&
+            number >= 2;
+    }
+
+    private void UpdateFlightHudButton() =>
+        flightHudButton.Content = FindFlightHudTemplateWidgets().Length == 0
+            ? "+ Flight HUD template" : "Regenerate Flight HUD";
+
     private void InsertWidget(Widget widget)
     {
         double step = (layout.Widgets.Count % 8) * 34;
@@ -595,6 +833,7 @@ sealed class Controller : Window
         RebuildList(layout.Widgets.FirstOrDefault());
         RebuildHud();
         Save();
+        UpdateFlightHudButton();
     }
 
     private void Apply()
@@ -657,9 +896,13 @@ sealed class Controller : Window
             return false;
         }
 
+        int minimumHeight = style == Display.HeadingBar
+            ? 72
+            : style is Display.Dial or Display.Compass or Display.Tape or Display.Shield
+                ? 64 : 48;
         if (!int.TryParse(opacity.Text, out int alpha) || alpha is < 10 or > 100 ||
             !int.TryParse(width.Text, out int w) || w is < 120 or > 800 ||
-            !int.TryParse(height.Text, out int h) || h is < 64 or > 450)
+            !int.TryParse(height.Text, out int h) || h < minimumHeight || h > 450)
         {
             error = "Check the opacity and dimensions under Appearance and size.";
             return false;
@@ -731,9 +974,7 @@ sealed class Controller : Window
     {
         if (previewWidget is not Widget widget || previewVisual is not HudVisual visual) return;
         var value = demo ? Sample(widget.Field) : feed.Read(widget.Field);
-        if (Equals(visual.Value, value)) return;
-        visual.Value = value;
-        visual.InvalidateVisual();
+        visual.SetValue(value);
     }
 
     private void Save()
@@ -751,10 +992,10 @@ sealed class Controller : Window
         {
             var window = new HudWindow(widget);
             window.SetEditing(editing);
+            window.SetOverlayVisible(!hidden);
             window.Moving += (dx, dy, moveGroup) => MoveHudWidgets(widget, dx, dy, moveGroup);
             window.DragFinished += Save;
             hud.Add((widget, window));
-            if (!hidden) window.Show();
         }
         RefreshHud();
     }
@@ -807,7 +1048,33 @@ sealed class Controller : Window
         "Weapons.Countermeasures[0].Amount" => 10,
         "Weapons.Countermeasures[1].Amount" => 4,
         "Vehicle.Flight.Instruments.Altitude" => 1380,
+        "Vehicle.Flight.Instruments.Speed" => 320,
+        "Vehicle.Flight.Instruments.RadarAltitude" => 280,
+        "Vehicle.Flight.Instruments.VerticalSpeed" => 12,
+        "Vehicle.Flight.Instruments.Heading" => 274,
+        "Vehicle.Flight.Instruments.HydrogenFuel" => .72,
+        "Vehicle.Flight.Instruments.Boost.Output" => .82,
+        "Vehicle.Flight.Instruments.Boost.Reserves" => .76,
+        "Vehicle.Flight.Instruments.ReportedQuantumFuel" => .88,
+        "Vehicle.ReportedHealth" => .88,
+        "Vehicle.Shields" => new ShieldStatus(.72f, new ValueList<float>([.83f, .61f, .95f, .42f])),
+        "Actor.State.OperatorMode" => OperatorMode.Flight,
+        "Actor.Pressure" => .31,
+        "Vehicle.Flight.Instruments.AtmosphericDensity" => .44,
+        "Vehicle.Flight.Instruments.GMeter" => new Gauge(2.4f, 9),
         "Vehicle.Annunciators.Shields" => AnnunciatorState.Nominal,
+        "Vehicle.QuantumTravel.State" => QuantumTravelState.Idle,
+        "Actor.State.Location" => new ActorLocationTelemetry(
+            new ValueList<TelemetryLocation>([
+                new("stanton", "Stanton"),
+                new("crusader", "Crusader"),
+                new("orison", "Orison")
+            ]),
+            new TelemetryLocation("stanton", "Stanton"),
+            false),
+        "Actor.State.TrackedContract" => new TrackedContractTelemetry(1,
+            new ContractTelemetry("demo-contract", "Delivery to Area18", "Admin", "Deliver the cargo",
+                1, 3, null)),
         "Vehicle.LightsOn" => true,
         "Vehicle.Name" => "Demo ship",
         _ => null
@@ -825,10 +1092,7 @@ sealed class Controller : Window
     {
         hidden = !hidden;
         foreach (var (_, window) in hud)
-        {
-            if (hidden) window.Hide();
-            else window.Show();
-        }
+            window.SetOverlayVisible(!hidden);
         UpdateMode();
     }
 

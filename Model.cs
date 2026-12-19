@@ -10,11 +10,14 @@ using System.Reflection;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using StarCitizen.LocalTelemetry;
+using ROBdk97.ScLocalTelemetry.Client;
+using ROBdk97.ScLocalTelemetry.Models;
+using ROBdk97.ScLocalTelemetry.Setup;
+using ROBdk97.ScLocalTelemetry.Streaming;
 
 namespace StarCitizenOverlay;
 
-enum Display { Text, Bar, Ring, Range }
+enum Display { Text, Bar, Ring, Range, Dial, Compass, Tape, Shield, HeadingBar }
 
 sealed record Widget
 {
@@ -22,6 +25,8 @@ sealed record Widget
     public string Label { get; set; } = "Health";
     public string Header { get; set; } = "";
     public string Group { get; set; } = "";
+    public string TemplateKey { get; set; } = "";
+    public bool HideTitle { get; set; }
     public Display Display { get; set; } = Display.Bar;
     public bool AutomaticRange { get; set; } = true;
     public double Min { get; set; }
@@ -76,6 +81,18 @@ sealed class Layout
     }
 }
 
+static class TelemetryClientFactory
+{
+    public static async Task<StarCitizenTelemetryClient> CreateAsync(CancellationToken cancellationToken)
+    {
+        var credential = await TelemetryProfilePassphrase.FindAsync(cancellationToken).ConfigureAwait(false)
+            ?? throw new InvalidOperationException("No valid telemetry passphrase was found in the local Star Citizen profile.");
+        return new StarCitizenTelemetryClient(
+            new StarCitizenTelemetryOptions { Passphrase = credential.Passphrase.Value },
+            logger: null);
+    }
+}
+
 sealed class Feed
 {
     public const string Ammo = "Weapons.Countermeasures.TotalAmount";
@@ -85,6 +102,7 @@ sealed class Feed
     private static readonly ConcurrentDictionary<Type, PropertyInfo[]> Properties = new();
     private readonly ConcurrentDictionary<string, (object Value, long Timestamp)> sections = new();
     private readonly ConcurrentDictionary<string, Type> fields = new(StringComparer.Ordinal);
+    private TrackedContractTelemetry? trackedContract;
     private volatile string status = "Waiting for Star Citizen";
     private volatile string? schemaWarning;
     private long lastFrame;
@@ -109,7 +127,7 @@ sealed class Feed
         {
             try
             {
-                using var client = new StarCitizenTelemetryClient();
+                using var client = await TelemetryClientFactory.CreateAsync(token).ConfigureAwait(false);
                 await foreach (var update in client.ObserveTelemetryAsync(cancellationToken: token).ConfigureAwait(false))
                 {
                     switch (update.Kind)
@@ -121,7 +139,7 @@ sealed class Feed
                             status = "Connected to Star Citizen";
                             break;
                         case TelemetryStreamEventKind.Disconnected:
-                            sections.Clear();
+                            ClearTelemetry();
                             status = "Disconnected · retrying";
                             break;
                         case TelemetryStreamEventKind.SchemaMismatch:
@@ -131,9 +149,14 @@ sealed class Feed
                 }
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+            catch (InvalidOperationException error)
+            {
+                ClearTelemetry();
+                status = error.Message;
+            }
             catch (Exception error)
             {
-                sections.Clear();
+                ClearTelemetry();
                 status = $"Telemetry error · retrying ({error.GetType().Name})";
             }
 
@@ -149,9 +172,43 @@ sealed class Feed
         {
             var value = section.GetValue(frame);
             if (value is null) continue;
+            if (section.Name == "Actor" && value is ActorTelemetry actor)
+                value = MergeTrackedContract(actor);
             sections[section.Name] = (value, Stopwatch.GetTimestamp());
             Discover(section.Name, section.PropertyType, value);
         }
+    }
+
+    private ActorTelemetry MergeTrackedContract(ActorTelemetry actor)
+    {
+        var state = actor.State;
+        if (state is null)
+        {
+            trackedContract = null;
+            return actor;
+        }
+
+        var incoming = state.TrackedContract;
+        if (incoming is null || incoming.Revision == 0)
+            trackedContract = null;
+        else if (incoming.Details is null && trackedContract is { Details: not null } previous)
+            trackedContract = incoming with
+            {
+                Details = previous.Details,
+                DetailsRevision = previous.DetailsRevision
+            };
+        else
+            trackedContract = incoming;
+
+        return ReferenceEquals(incoming, trackedContract)
+            ? actor
+            : actor with { State = state with { TrackedContract = trackedContract } };
+    }
+
+    private void ClearTelemetry()
+    {
+        sections.Clear();
+        trackedContract = null;
     }
 
     private static PropertyInfo[] Members(Type type) => Properties.GetOrAdd(type, item =>
@@ -174,6 +231,7 @@ sealed class Feed
             return;
         }
 
+        if (type == typeof(ShieldStatus)) fields.TryAdd(path, type);
         if (type == typeof(Gauge)) fields.TryAdd(path, type);
         if (type.IsEnum || type.IsPrimitive || type == typeof(string) || type == typeof(DateTimeOffset))
         {

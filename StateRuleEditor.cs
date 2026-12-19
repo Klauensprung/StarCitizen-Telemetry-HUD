@@ -209,7 +209,9 @@ sealed class StateRuleEditor : Window
         {
             StateRules = rule is not null && ColorPickerButton.IsHexColor(rule.Color) ? [rule.Copy()] : []
         };
-        preview.Child = new HudVisual(staged) { Width = staged.Width, Height = staged.Height, Value = rule?.State.Trim() ?? live };
+        var visual = new HudVisual(staged) { Width = staged.Width, Height = staged.Height };
+        visual.SetValue(rule?.State.Trim() ?? live);
+        preview.Child = visual;
     }
 
     private void Commit()

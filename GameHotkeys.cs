@@ -8,7 +8,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Grpc.Core;
-using StarCitizen.LocalTelemetry;
+using ROBdk97.ScLocalTelemetry;
+using ROBdk97.ScLocalTelemetry.Actions;
+using ROBdk97.ScLocalTelemetry.Client;
+using ROBdk97.ScLocalTelemetry.Models;
 
 namespace StarCitizenOverlay;
 
@@ -157,7 +160,7 @@ sealed class GameHotkeys
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
             timeout.CancelAfter(TimeSpan.FromSeconds(3));
-            using var client = new StarCitizenTelemetryClient();
+            using var client = await TelemetryClientFactory.CreateAsync(timeout.Token);
             advertised = await client.GetActionsAsync(timeout.Token);
             Status = advertised.Count == 0 ? "The game advertises no actions." : $"{advertised.Count} actions advertised by Star Citizen.";
         }
@@ -165,6 +168,11 @@ sealed class GameHotkeys
         {
             advertised = null;
             Status = "Action discovery is unavailable on this game build. Saved game shortcuts are inactive.";
+        }
+        catch (InvalidOperationException error)
+        {
+            advertised = null;
+            Status = error.Message;
         }
         catch (Exception error) when (error is RpcException or OperationCanceledException)
         {
@@ -219,7 +227,7 @@ sealed class GameHotkeys
 
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
             timeout.CancelAfter(TimeSpan.FromSeconds(3));
-            using var client = new StarCitizenTelemetryClient();
+            using var client = await TelemetryClientFactory.CreateAsync(timeout.Token);
             var result = await client.TriggerActionAsync(action, cancellationToken: timeout.Token);
             LastResult = result.IsSuccess ? "Game accepted " + binding.Description + "."
                 : $"Game rejected {binding.Description} ({result.Status}). {result.Message}".TrimEnd();
@@ -230,6 +238,7 @@ sealed class GameHotkeys
                 : $"The game did not acknowledge the action ({error.StatusCode}).";
         }
         catch (OperationCanceledException) { LastResult = "The game did not acknowledge the action."; }
+        catch (InvalidOperationException error) { LastResult = error.Message; }
         finally { executing = false; }
     }
 

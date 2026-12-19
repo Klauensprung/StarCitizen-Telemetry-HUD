@@ -7,7 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
-using StarCitizen.LocalTelemetry;
+using ROBdk97.ScLocalTelemetry.Models;
 
 namespace StarCitizenOverlay;
 
@@ -225,8 +225,15 @@ sealed class TelemetryExplorer : Window
         chart.Clear();
         if (Selected is { } row) preferred = row.Path;
         updating = true;
-        format.ItemsSource = Selected is { IsNumeric: true } ? Enum.GetValues<Display>() : new[] { Display.Text };
-        format.SelectedItem = Selected is { Type: var type } && type == typeof(Gauge) ? Display.Bar : Display.Text;
+        format.ItemsSource = Selected switch
+        {
+            { Type: var shieldType } when shieldType == typeof(ShieldStatus) => new[] { Display.Text, Display.Shield },
+            { IsNumeric: true } => Enum.GetValues<Display>(),
+            _ => new[] { Display.Text }
+        };
+        format.SelectedItem = Selected is { Type: var gaugeType } && gaugeType == typeof(Gauge) ? Display.Bar
+            : Selected is { Type: var selectedShieldType } && selectedShieldType == typeof(ShieldStatus) ? Display.Shield
+            : Display.Text;
         updating = false;
         BuildPreview();
         UpdateDetail(true);
@@ -255,6 +262,21 @@ sealed class TelemetryExplorer : Window
         proposed = new Widget
         {
             Field = row.Path, Label = row.Label, Display = style, Min = minimum, Max = maximum,
+            Width = style switch
+            {
+                Display.Compass => 124,
+                Display.HeadingBar => 320,
+                _ => 240
+            },
+            Height = style switch
+            {
+                Display.Dial => 150,
+                Display.Compass => 124,
+                Display.HeadingBar => 76,
+                Display.Tape => 260,
+                Display.Shield => 64,
+                _ => 68
+            },
             ShowPercent = style != Display.Text && (row.Type == typeof(Gauge) || maximum == 1),
             AutomaticRange = row.Type == typeof(Gauge)
         };
@@ -287,15 +309,14 @@ sealed class TelemetryExplorer : Window
         if (widgetVisual is null || selected is null) { exampleLabel.Text = ""; return; }
         exampleLabel.Text = value is null ? "Preview uses an example value" : demo ? "Preview uses demo telemetry" : "Preview uses live telemetry";
         object? rendered = value ?? selected.Example();
-        if (Equals(widgetVisual.Value, rendered)) return;
-        widgetVisual.Value = rendered;
-        widgetVisual.InvalidateVisual();
+        widgetVisual.SetValue(rendered);
     }
 
     internal static string FormatValue(object? value) => value switch
     {
         null => "—",
         Gauge gauge => $"{gauge.Current:G6} / {gauge.Max:G6}",
+        ShieldStatus shields => $"{shields.Level:P0} · {shields.Faces.Count} faces",
         DateTimeOffset time => time.ToLocalTime().ToString("T", CultureInfo.CurrentCulture),
         bool state => state ? "On" : "Off",
         IFormattable integer when value is byte or sbyte or short or ushort or int or uint or long or ulong =>
@@ -313,7 +334,8 @@ sealed class TelemetryExplorer : Window
         public string Category { get; }
         public string SearchText => Path + " " + Label + " " + Category + " " + Kind;
         public bool IsNumeric => Type == typeof(Gauge) || (Type.IsPrimitive && Type != typeof(bool) && Type != typeof(char));
-        public string Kind => Type == typeof(Gauge) ? "Gauge" : Type == typeof(bool) ? "Switch" : Type.IsEnum ? "State"
+        public string Kind => Type == typeof(Gauge) ? "Gauge" : Type == typeof(ShieldStatus) ? "Shields"
+            : Type == typeof(bool) ? "Switch" : Type.IsEnum ? "State"
             : Type == typeof(DateTimeOffset) ? "Time" : IsNumeric ? "Number" : "Text";
 
         public FieldRow(string path, Type type)
@@ -357,6 +379,7 @@ sealed class TelemetryExplorer : Window
         }
 
         public object Example() => Type == typeof(Gauge) ? new Gauge(72, 100)
+            : Type == typeof(ShieldStatus) ? new ShieldStatus(.72f, new ValueList<float>([.83f, .61f, .95f, .42f]))
             : Path.EndsWith(".Fraction", StringComparison.Ordinal) ? .72
             : IsNumeric ? 42 : Type == typeof(bool) ? true : Type.IsEnum ? Enum.GetValues(Type).GetValue(0) ?? "Example"
             : Type == typeof(DateTimeOffset) ? DateTimeOffset.Now : "Example";
