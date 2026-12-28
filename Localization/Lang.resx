@@ -1,0 +1,688 @@
+<?xml version="1.0" encoding="utf-8"?><root><resheader name="resmimetype"><value>text/microsoft-resx</value></resheader><resheader name="version"><value>2.0</value></resheader><resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader><resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader><data name=" · Hidden" xml:space="preserve">
+    <value xml:space="preserve"> · Hidden</value>
+  </data><data name="&#xA;Ctrl+Alt+F9  Toggle drag     Ctrl+Alt+F10  Toggle visibility" xml:space="preserve">
+    <value xml:space="preserve">
+Ctrl+Alt+F9  Toggle drag     Ctrl+Alt+F10  Toggle visibility</value>
+  </data><data name="&#xA;Drag any widget to move it. Shift+drag moves its whole group.&#xA;Ctrl+D duplicates the selected widget. Ctrl+Z restores the last removed one.&#xA;Widgets snap to a 10 px grid and to nearby widgets. Hold Ctrl while dragging to disable snapping." xml:space="preserve">
+    <value xml:space="preserve">
+Drag any widget to move it. Shift+drag moves its whole group.
+Ctrl+D duplicates the selected widget. Ctrl+Z restores the last removed one.
+Widgets snap to a 10 px grid and to nearby widgets. Hold Ctrl while dragging to disable snapping.</value>
+  </data><data name="&#xA;Overlay controls are also in the system tray." xml:space="preserve">
+    <value xml:space="preserve">
+Overlay controls are also in the system tray.</value>
+  </data><data name="+ Add widget" xml:space="preserve">
+    <value xml:space="preserve">+ Add widget</value>
+  </data><data name="+ Flight HUD template" xml:space="preserve">
+    <value xml:space="preserve">+ Flight HUD template</value>
+  </data><data name="Action" xml:space="preserve">
+    <value xml:space="preserve">Action</value>
+  </data><data name="Add a phrase binding before recording." xml:space="preserve">
+    <value xml:space="preserve">Add a phrase binding before recording.</value>
+  </data><data name="Add a widget to see it here." xml:space="preserve">
+    <value xml:space="preserve">Add a widget to see it here.</value>
+  </data><data name="Add as widget" xml:space="preserve">
+    <value xml:space="preserve">Add as widget</value>
+  </data><data name="Add binding" xml:space="preserve">
+    <value xml:space="preserve">Add binding</value>
+  </data><data name="Add green/red presets" xml:space="preserve">
+    <value xml:space="preserve">Add green/red presets</value>
+  </data><data name="Add state" xml:space="preserve">
+    <value xml:space="preserve">Add state</value>
+  </data><data name="All fields" xml:space="preserve">
+    <value xml:space="preserve">All fields</value>
+  </data><data name="Appearance and size" xml:space="preserve">
+    <value xml:space="preserve">Appearance and size</value>
+  </data><data name="Apply changes" xml:space="preserve">
+    <value xml:space="preserve">Apply changes</value>
+  </data><data name="Apply settings" xml:space="preserve">
+    <value xml:space="preserve">Apply settings</value>
+  </data><data name="Audio received, but nothing was recognized." xml:space="preserve">
+    <value xml:space="preserve">Audio received, but nothing was recognized.</value>
+  </data><data name="Audio received · recognizing with {0}…" xml:space="preserve">
+    <value xml:space="preserve">Audio received · recognizing with {0}…</value>
+  </data><data name="Bind phrase" xml:space="preserve">
+    <value xml:space="preserve">Bind phrase</value>
+  </data><data name="Browse telemetry" xml:space="preserve">
+    <value xml:space="preserve">Browse telemetry</value>
+  </data><data name="Built-in · generated from flight-hud.json" xml:space="preserve">
+    <value xml:space="preserve">Built-in · generated from flight-hud.json</value>
+  </data><data name="Cancel" xml:space="preserve">
+    <value xml:space="preserve">Cancel</value>
+  </data><data name="Category" xml:space="preserve">
+    <value xml:space="preserve">Category</value>
+  </data><data name="Check the opacity and dimensions under Appearance and size." xml:space="preserve">
+    <value xml:space="preserve">Check the opacity and dimensions under Appearance and size.</value>
+  </data><data name="Choose a field to inspect its value and widget formats." xml:space="preserve">
+    <value xml:space="preserve">Choose a field to inspect its value and widget formats.</value>
+  </data><data name="Choose a key, optionally with Shift or Alt." xml:space="preserve">
+    <value xml:space="preserve">Choose a key, optionally with Shift or Alt.</value>
+  </data><data name="Choose a known state or type a state name." xml:space="preserve">
+    <value xml:space="preserve">Choose a known state or type a state name.</value>
+  </data><data name="Choose a recognizer and enter a language code." xml:space="preserve">
+    <value xml:space="preserve">Choose a recognizer and enter a language code.</value>
+  </data><data name="Choose a telemetry field and display format, and enter a widget name." xml:space="preserve">
+    <value xml:space="preserve">Choose a telemetry field and display format, and enter a widget name.</value>
+  </data><data name="Choose an action and enter a key combination." xml:space="preserve">
+    <value xml:space="preserve">Choose an action and enter a key combination.</value>
+  </data><data name="Click here, then press a key by itself or with Shift or Alt." xml:space="preserve">
+    <value xml:space="preserve">Click here, then press a key by itself or with Shift or Alt.</value>
+  </data><data name="Click-through mode" xml:space="preserve">
+    <value xml:space="preserve">Click-through mode</value>
+  </data><data name="Collapse {0}" xml:space="preserve">
+    <value xml:space="preserve">Collapse {0}</value>
+  </data><data name="Color" xml:space="preserve">
+    <value xml:space="preserve">Color</value>
+  </data><data name="Couldn’t build the Flight HUD template. {0}" xml:space="preserve">
+    <value xml:space="preserve">Couldn’t build the Flight HUD template. {0}</value>
+  </data><data name="Couldn’t export layout. {0}" xml:space="preserve">
+    <value xml:space="preserve">Couldn’t export layout. {0}</value>
+  </data><data name="Couldn’t import layout. {0}" xml:space="preserve">
+    <value xml:space="preserve">Couldn’t import layout. {0}</value>
+  </data><data name="Couldn’t load saved layout. {0}" xml:space="preserve">
+    <value xml:space="preserve">Couldn’t load saved layout. {0}</value>
+  </data><data name="Couldn’t load voice settings. {0}" xml:space="preserve">
+    <value xml:space="preserve">Couldn’t load voice settings. {0}</value>
+  </data><data name="Couldn’t save layout. {0}" xml:space="preserve">
+    <value xml:space="preserve">Couldn’t save layout. {0}</value>
+  </data><data name="Couldn’t save remembered telemetry states. {0}" xml:space="preserve">
+    <value xml:space="preserve">Couldn’t save remembered telemetry states. {0}</value>
+  </data><data name="Couldn’t save voice settings. {0}" xml:space="preserve">
+    <value xml:space="preserve">Couldn’t save voice settings. {0}</value>
+  </data><data name="Couldn’t start the microphone. {0}" xml:space="preserve">
+    <value xml:space="preserve">Couldn’t start the microphone. {0}</value>
+  </data><data name="Couldn’t stop the microphone. {0}" xml:space="preserve">
+    <value xml:space="preserve">Couldn’t stop the microphone. {0}</value>
+  </data><data name="Couldn't delete the template.&#xA;&#xA;{0}" xml:space="preserve">
+    <value xml:space="preserve">Couldn't delete the template.
+
+{0}</value>
+  </data><data name="Couldn't export the template.&#xA;&#xA;{0}" xml:space="preserve">
+    <value xml:space="preserve">Couldn't export the template.
+
+{0}</value>
+  </data><data name="Couldn't import the template.&#xA;&#xA;{0}" xml:space="preserve">
+    <value xml:space="preserve">Couldn't import the template.
+
+{0}</value>
+  </data><data name="Couldn’t list microphones. Refresh to try again." xml:space="preserve">
+    <value xml:space="preserve">Couldn’t list microphones. Refresh to try again.</value>
+  </data><data name="Countermeasure ammo" xml:space="preserve">
+    <value xml:space="preserve">Countermeasure ammo</value>
+  </data><data name="Current state · " xml:space="preserve">
+    <value xml:space="preserve">Current state · </value>
+  </data><data name="Data source" xml:space="preserve">
+    <value xml:space="preserve">Data source</value>
+  </data><data name="Decoy ammo" xml:space="preserve">
+    <value xml:space="preserve">Decoy ammo</value>
+  </data><data name="Delete" xml:space="preserve">
+    <value xml:space="preserve">Delete</value>
+  </data><data name="Demo mode · sample telemetry" xml:space="preserve">
+    <value xml:space="preserve">Demo mode · sample telemetry</value>
+  </data><data name="Demo value" xml:space="preserve">
+    <value xml:space="preserve">Demo value</value>
+  </data><data name="Detected Windows recognizers: {0}" xml:space="preserve">
+    <value xml:space="preserve">Detected Windows recognizers: {0}</value>
+  </data><data name="Display" xml:space="preserve">
+    <value xml:space="preserve">Display</value>
+  </data><data name="Display format" xml:space="preserve">
+    <value xml:space="preserve">Display format</value>
+  </data><data name="Display text" xml:space="preserve">
+    <value xml:space="preserve">Display text</value>
+  </data><data name="Discard edits" xml:space="preserve">
+    <value xml:space="preserve">Discard edits</value>
+  </data><data name="Drag mode" xml:space="preserve">
+    <value xml:space="preserve">Drag mode</value>
+  </data><data name="Drag to move this widget · Shift+drag moves the whole group · Snaps to grid and nearby widgets · Ctrl+drag disables snapping" xml:space="preserve">
+    <value xml:space="preserve">Drag to move this widget · Shift+drag moves the whole group · Snaps to grid and nearby widgets · Ctrl+drag disables snapping</value>
+  </data><data name="Duplicate selected" xml:space="preserve">
+    <value xml:space="preserve">Duplicate selected</value>
+  </data><data name="Editor" xml:space="preserve">
+    <value xml:space="preserve">Editor</value>
+  </data><data name="Empty" xml:space="preserve">
+    <value xml:space="preserve">Empty</value>
+  </data><data name="Enabled" xml:space="preserve">
+    <value xml:space="preserve">Enabled</value>
+  </data><data name="English" xml:space="preserve">
+    <value xml:space="preserve">English</value>
+  </data><data name="Expand {0}" xml:space="preserve">
+    <value xml:space="preserve">Expand {0}</value>
+  </data><data name="Export" xml:space="preserve">
+    <value xml:space="preserve">Export</value>
+  </data><data name="Export layout" xml:space="preserve">
+    <value xml:space="preserve">Export layout</value>
+  </data><data name="Export overlay layout" xml:space="preserve">
+    <value xml:space="preserve">Export overlay layout</value>
+  </data><data name="Export template" xml:space="preserve">
+    <value xml:space="preserve">Export template</value>
+  </data><data name="Field" xml:space="preserve">
+    <value xml:space="preserve">Field</value>
+  </data><data name="Filter by section, field, category or type" xml:space="preserve">
+    <value xml:space="preserve">Filter by section, field, category or type</value>
+  </data><data name="Finish test" xml:space="preserve">
+    <value xml:space="preserve">Finish test</value>
+  </data><data name="Fix" xml:space="preserve">
+    <value xml:space="preserve">Fix</value>
+  </data><data name="Fix and restart" xml:space="preserve">
+    <value xml:space="preserve">Fix and restart</value>
+  </data><data name="Flight HUD" xml:space="preserve">
+    <value xml:space="preserve">Flight HUD</value>
+  </data><data name="Flight HUD template" xml:space="preserve">
+    <value xml:space="preserve">Flight HUD template</value>
+  </data><data name="Format" xml:space="preserve">
+    <value xml:space="preserve">Format</value>
+  </data><data name="From state" xml:space="preserve">
+    <value xml:space="preserve">From state</value>
+  </data><data name="General" xml:space="preserve">
+    <value xml:space="preserve">General</value>
+  </data><data name="General voice controls and recognition status." xml:space="preserve">
+    <value xml:space="preserve">General voice controls and recognition status.</value>
+  </data><data name="German" xml:space="preserve">
+    <value xml:space="preserve">German</value>
+  </data><data name="Global hotkeys" xml:space="preserve">
+    <value xml:space="preserve">Global hotkeys</value>
+  </data><data name="Heading" xml:space="preserve">
+    <value xml:space="preserve">Heading</value>
+  </data><data name="Hidden" xml:space="preserve">
+    <value xml:space="preserve">Hidden</value>
+  </data><data name="Hotkeys" xml:space="preserve">
+    <value xml:space="preserve">Hotkeys</value>
+  </data><data name="Import" xml:space="preserve">
+    <value xml:space="preserve">Import</value>
+  </data><data name="Import layout" xml:space="preserve">
+    <value xml:space="preserve">Import layout</value>
+  </data><data name="Import template" xml:space="preserve">
+    <value xml:space="preserve">Import template</value>
+  </data><data name="Incompatible" xml:space="preserve">
+    <value xml:space="preserve">Incompatible</value>
+  </data><data name="Incompatible widgets are skipped; compatible widgets use their current properties." xml:space="preserve">
+    <value xml:space="preserve">Incompatible widgets are skipped; compatible widgets use their current properties.</value>
+  </data><data name="Key" xml:space="preserve">
+    <value xml:space="preserve">Key</value>
+  </data><data name="Keys" xml:space="preserve">
+    <value xml:space="preserve">Keys</value>
+  </data><data name="Known states · " xml:space="preserve">
+    <value xml:space="preserve">Known states · </value>
+  </data><data name="Language" xml:space="preserve">
+    <value xml:space="preserve">Language</value>
+  </data><data name="Layout" xml:space="preserve">
+    <value xml:space="preserve">Layout</value>
+  </data><data name="Layout · " xml:space="preserve">
+    <value xml:space="preserve">Layout · </value>
+  </data><data name="Loading…" xml:space="preserve">
+    <value xml:space="preserve">Loading…</value>
+  </data><data name="Lock overlay" xml:space="preserve">
+    <value xml:space="preserve">Lock overlay</value>
+  </data><data name="Main HUD" xml:space="preserve">
+    <value xml:space="preserve">Main HUD</value>
+  </data><data name="Matching" xml:space="preserve">
+    <value xml:space="preserve">Matching</value>
+  </data><data name="Matching voice commands" xml:space="preserve">
+    <value xml:space="preserve">Matching voice commands</value>
+  </data><data name="Matched" xml:space="preserve">
+    <value xml:space="preserve">Matched</value>
+  </data><data name="Microphone" xml:space="preserve">
+    <value xml:space="preserve">Microphone</value>
+  </data><data name="Microphone · " xml:space="preserve">
+    <value xml:space="preserve">Microphone · </value>
+  </data><data name="Mode" xml:space="preserve">
+    <value xml:space="preserve">Mode</value>
+  </data><data name="Name" xml:space="preserve">
+    <value xml:space="preserve">Name</value>
+  </data><data name="No hotkey configured" xml:space="preserve">
+    <value xml:space="preserve">No hotkey configured</value>
+  </data><data name="No matching phrases" xml:space="preserve">
+    <value xml:space="preserve">No matching phrases</value>
+  </data><data name="No phrase · enter one to bind" xml:space="preserve">
+    <value xml:space="preserve">No phrase · enter one to bind</value>
+  </data><data name="No recognizer returned a result." xml:space="preserve">
+    <value xml:space="preserve">No recognizer returned a result.</value>
+  </data><data name="No rules" xml:space="preserve">
+    <value xml:space="preserve">No rules</value>
+  </data><data name="No saved states" xml:space="preserve">
+    <value xml:space="preserve">No saved states</value>
+  </data><data name="No voice commands" xml:space="preserve">
+    <value xml:space="preserve">No voice commands</value>
+  </data><data name="None" xml:space="preserve">
+    <value xml:space="preserve">None</value>
+  </data><data name="Not advertised" xml:space="preserve">
+    <value xml:space="preserve">Not advertised</value>
+  </data><data name="Off" xml:space="preserve">
+    <value xml:space="preserve">Off</value>
+  </data><data name="Opacity" xml:space="preserve">
+    <value xml:space="preserve">Opacity</value>
+  </data><data name="On" xml:space="preserve">
+    <value xml:space="preserve">On</value>
+  </data><data name="Overlay" xml:space="preserve">
+    <value xml:space="preserve">Overlay</value>
+  </data><data name="Overlay controls" xml:space="preserve">
+    <value xml:space="preserve">Overlay controls</value>
+  </data><data name="Overlay hidden" xml:space="preserve">
+    <value xml:space="preserve">Overlay hidden</value>
+  </data><data name="Overlay hidden · Ctrl+Alt+F10 to show" xml:space="preserve">
+    <value xml:space="preserve">Overlay hidden · Ctrl+Alt+F10 to show</value>
+  </data><data name="Overlay layout · " xml:space="preserve">
+    <value xml:space="preserve">Overlay layout · </value>
+  </data><data name="Overlays" xml:space="preserve">
+    <value xml:space="preserve">Overlays</value>
+  </data><data name="Phrase" xml:space="preserve">
+    <value xml:space="preserve">Phrase</value>
+  </data><data name="Phrase · " xml:space="preserve">
+    <value xml:space="preserve">Phrase · </value>
+  </data><data name="Phrase bindings" xml:space="preserve">
+    <value xml:space="preserve">Phrase bindings</value>
+  </data><data name="Phrase bindings map a spoken phrase to a voice command." xml:space="preserve">
+    <value xml:space="preserve">Phrase bindings map a spoken phrase to a voice command.</value>
+  </data><data name="Position on screen" xml:space="preserve">
+    <value xml:space="preserve">Position on screen</value>
+  </data><data name="Press keys here" xml:space="preserve">
+    <value xml:space="preserve">Press keys here</value>
+  </data><data name="Ready" xml:space="preserve">
+    <value xml:space="preserve">Ready</value>
+  </data><data name="Reconnected" xml:space="preserve">
+    <value xml:space="preserve">Reconnected</value>
+  </data><data name="Record phrase" xml:space="preserve">
+    <value xml:space="preserve">Record phrase</value>
+  </data><data name="Recording…" xml:space="preserve">
+    <value xml:space="preserve">Recording…</value>
+  </data><data name="Refresh" xml:space="preserve">
+    <value xml:space="preserve">Refresh</value>
+  </data><data name="Refresh microphone list" xml:space="preserve">
+    <value xml:space="preserve">Refresh microphone list</value>
+  </data><data name="Regenerate Flight HUD" xml:space="preserve">
+    <value xml:space="preserve">Regenerate Flight HUD</value>
+  </data><data name="Registered" xml:space="preserve">
+    <value xml:space="preserve">Registered</value>
+  </data><data name="Reload" xml:space="preserve">
+    <value xml:space="preserve">Reload</value>
+  </data><data name="Reload template" xml:space="preserve">
+    <value xml:space="preserve">Reload template</value>
+  </data><data name="Remove" xml:space="preserve">
+    <value xml:space="preserve">Remove</value>
+  </data><data name="Remove selected" xml:space="preserve">
+    <value xml:space="preserve">Remove selected</value>
+  </data><data name="Remove widget" xml:space="preserve">
+    <value xml:space="preserve">Remove widget</value>
+  </data><data name="Reveal cursor" xml:space="preserve">
+    <value xml:space="preserve">Reveal cursor</value>
+  </data><data name="Rule" xml:space="preserve">
+    <value xml:space="preserve">Rule</value>
+  </data><data name="From" xml:space="preserve">
+    <value xml:space="preserve">From</value>
+  </data><data name="Save layout" xml:space="preserve">
+    <value xml:space="preserve">Save layout</value>
+  </data><data name="Saved" xml:space="preserve">
+    <value xml:space="preserve">Saved</value>
+  </data><data name="Section" xml:space="preserve">
+    <value xml:space="preserve">Section</value>
+  </data><data name="Section · " xml:space="preserve">
+    <value xml:space="preserve">Section · </value>
+  </data><data name="Selected field" xml:space="preserve">
+    <value xml:space="preserve">Selected field</value>
+  </data><data name="Selected widget" xml:space="preserve">
+    <value xml:space="preserve">Selected widget</value>
+  </data><data name="Selected widget · " xml:space="preserve">
+    <value xml:space="preserve">Selected widget · </value>
+  </data><data name="Set a phrase before recording." xml:space="preserve">
+    <value xml:space="preserve">Set a phrase before recording.</value>
+  </data><data name="Shield ammo" xml:space="preserve">
+    <value xml:space="preserve">Shield ammo</value>
+  </data><data name="Show state text" xml:space="preserve">
+    <value xml:space="preserve">Show state text</value>
+  </data><data name="Show widget" xml:space="preserve">
+    <value xml:space="preserve">Show widget</value>
+  </data><data name="Size" xml:space="preserve">
+    <value xml:space="preserve">Size</value>
+  </data><data name="Speed" xml:space="preserve">
+    <value xml:space="preserve">Speed</value>
+  </data><data name="Start test" xml:space="preserve">
+    <value xml:space="preserve">Start test</value>
+  </data><data name="State" xml:space="preserve">
+    <value xml:space="preserve">State</value>
+  </data><data name="State rules" xml:space="preserve">
+    <value xml:space="preserve">State rules</value>
+  </data><data name="State rules · " xml:space="preserve">
+    <value xml:space="preserve">State rules · </value>
+  </data><data name="States" xml:space="preserve">
+    <value xml:space="preserve">States</value>
+  </data><data name="Stop" xml:space="preserve">
+    <value xml:space="preserve">Stop</value>
+  </data><data name="Stop recording" xml:space="preserve">
+    <value xml:space="preserve">Stop recording</value>
+  </data><data name="System" xml:space="preserve">
+    <value xml:space="preserve">System</value>
+  </data><data name="Telemetry" xml:space="preserve">
+    <value xml:space="preserve">Telemetry</value>
+  </data><data name="Telemetry connection" xml:space="preserve">
+    <value xml:space="preserve">Telemetry connection</value>
+  </data><data name="Telemetry explorer" xml:space="preserve">
+    <value xml:space="preserve">Telemetry explorer</value>
+  </data><data name="Template" xml:space="preserve">
+    <value xml:space="preserve">Template</value>
+  </data><data name="Template · " xml:space="preserve">
+    <value xml:space="preserve">Template · </value>
+  </data><data name="Templates" xml:space="preserve">
+    <value xml:space="preserve">Templates</value>
+  </data><data name="Test microphone" xml:space="preserve">
+    <value xml:space="preserve">Test microphone</value>
+  </data><data name="Testing microphone… speak now" xml:space="preserve">
+    <value xml:space="preserve">Testing microphone… speak now</value>
+  </data><data name="Text" xml:space="preserve">
+    <value xml:space="preserve">Text</value>
+  </data><data name="Toggle · " xml:space="preserve">
+    <value xml:space="preserve">Toggle · </value>
+  </data><data name="Toggle drag" xml:space="preserve">
+    <value xml:space="preserve">Toggle drag</value>
+  </data><data name="Toggle overlay visibility" xml:space="preserve">
+    <value xml:space="preserve">Toggle overlay visibility</value>
+  </data><data name="To" xml:space="preserve">
+    <value xml:space="preserve">To</value>
+  </data><data name="Trigger" xml:space="preserve">
+    <value xml:space="preserve">Trigger</value>
+  </data><data name="Trigger · " xml:space="preserve">
+    <value xml:space="preserve">Trigger · </value>
+  </data><data name="Type" xml:space="preserve">
+    <value xml:space="preserve">Type</value>
+  </data><data name="Unavailable" xml:space="preserve">
+    <value xml:space="preserve">Unavailable</value>
+  </data><data name="Unavailable · " xml:space="preserve">
+    <value xml:space="preserve">Unavailable · </value>
+  </data><data name="Unlock to drag" xml:space="preserve">
+    <value xml:space="preserve">Unlock to drag</value>
+  </data><data name="Value" xml:space="preserve">
+    <value xml:space="preserve">Value</value>
+  </data><data name="Voice" xml:space="preserve">
+    <value xml:space="preserve">Voice</value>
+  </data><data name="Voice command" xml:space="preserve">
+    <value xml:space="preserve">Voice command</value>
+  </data><data name="Voice commands" xml:space="preserve">
+    <value xml:space="preserve">Voice commands</value>
+  </data><data name="Waiting for microphone…" xml:space="preserve">
+    <value xml:space="preserve">Waiting for microphone…</value>
+  </data><data name="Waiting for voice input…" xml:space="preserve">
+    <value xml:space="preserve">Waiting for voice input…</value>
+  </data><data name="When state is" xml:space="preserve">
+    <value xml:space="preserve">When state is</value>
+  </data><data name="Widget" xml:space="preserve">
+    <value xml:space="preserve">Widget</value>
+  </data><data name="Widget formats" xml:space="preserve">
+    <value xml:space="preserve">Widget formats</value>
+  </data><data name="Widgets" xml:space="preserve">
+    <value xml:space="preserve">Widgets</value>
+  </data><data name="You said: {0}" xml:space="preserve">
+    <value xml:space="preserve">You said: {0}</value>
+  </data><data name="You said · " xml:space="preserve">
+    <value xml:space="preserve">You said · </value>
+  </data><data name="{0} fields receiving" xml:space="preserve">
+    <value xml:space="preserve">{0} fields receiving</value>
+  </data><data name="{0} widgets" xml:space="preserve">
+    <value xml:space="preserve">{0} widgets</value>
+  </data><data name="Use gauge maximum where available" xml:space="preserve">
+    <value xml:space="preserve">Use gauge maximum where available</value>
+  </data><data name="Show value as a percentage of the range" xml:space="preserve">
+    <value xml:space="preserve">Show value as a percentage of the range</value>
+  </data><data name="Select a widget in the editor, then press “Edit state rules”." xml:space="preserve">
+    Wähle im Editor ein Widget aus und drücke dann „Zustandsregeln bearbeiten“.
+  <value xml:space="preserve">Select a widget in the editor, then press “Edit state rules”.</value></data><data name="Star Citizen Overlay" xml:space="preserve">
+    <value xml:space="preserve">Star Citizen Overlay</value>
+  </data><data name="Open settings" xml:space="preserve">
+    <value xml:space="preserve">Open settings</value>
+  </data><data name="Toggle drag mode" xml:space="preserve">
+    <value xml:space="preserve">Toggle drag mode</value>
+  </data><data name="Exit" xml:space="preserve">
+    <value xml:space="preserve">Exit</value>
+  </data><data name="Ungrouped" xml:space="preserve">
+    <value xml:space="preserve">Ungrouped</value>
+  </data><data name="Inserted template “{0}” ({1} widgets)." xml:space="preserve">
+    Vorlage „{0}“ eingefügt ({1} Widgets).
+  <value xml:space="preserve">Inserted template “{0}” ({1} widgets).</value></data><data name="Layout (*.json)|*.json" xml:space="preserve">
+    <value xml:space="preserve">Layout (*.json)|*.json</value>
+  </data><data name="Exported {0} widgets." xml:space="preserve">
+    <value xml:space="preserve">Exported {0} widgets.</value>
+  </data><data name="Layout or template (*.json)|*.json|All files (*.*)|*.*" xml:space="preserve">
+    <value xml:space="preserve">Layout or template (*.json)|*.json|All files (*.*)|*.*</value>
+  </data><data name="That file doesn’t contain any widgets." xml:space="preserve">
+    Diese Datei enthÃ¤lt keine Widgets.
+  <value xml:space="preserve">That file doesn’t contain any widgets.</value></data><data name="Imported {0} widgets." xml:space="preserve">
+    <value xml:space="preserve">Imported {0} widgets.</value>
+  </data><data name="Removed “{0}”. Press Ctrl+Z to undo." xml:space="preserve">
+    „{0}“ entfernt. Strg+Z zum Rückgängigmachen.
+  <value xml:space="preserve">Removed “{0}”. Press Ctrl+Z to undo.</value></data><data name="Under Range and values, enter a minimum below the maximum." xml:space="preserve">
+    Gib unter „Bereich und Werte“ ein Minimum unter dem Maximum ein.
+  <value xml:space="preserve">Under Range and values, enter a minimum below the maximum.</value></data><data name="Under Range and values, enter 0 to 4 decimal places." xml:space="preserve">
+    Gib unter „Bereich und Werte“ 0 bis 4 Nachkommastellen ein.
+  <value xml:space="preserve">Under Range and values, enter 0 to 4 decimal places.</value></data><data name="Edit state rules" xml:space="preserve">
+    <value xml:space="preserve">Edit state rules</value>
+  </data><data name="Edit state rules ({0})" xml:space="preserve">
+    <value xml:space="preserve">Edit state rules ({0})</value>
+  </data><data name="One or more hotkeys are in use. Use the settings buttons or the tray menu." xml:space="preserve">
+    <value xml:space="preserve">One or more hotkeys are in use. Use the settings buttons or the tray menu.</value>
+  </data><data name="Overlay shown." xml:space="preserve">
+    <value xml:space="preserve">Overlay shown.</value>
+  </data><data name="Overlay hidden." xml:space="preserve">
+    <value xml:space="preserve">Overlay hidden.</value>
+  </data><data name="Unknown voice action." xml:space="preserve">
+    <value xml:space="preserve">Unknown voice action.</value>
+  </data><data name="Rule preview" xml:space="preserve">
+    <value xml:space="preserve">Rule preview</value>
+  </data><data name="Show text" xml:space="preserve">
+    <value xml:space="preserve">Show text</value>
+  </data><data name="No discrete value" xml:space="preserve">
+    <value xml:space="preserve">No discrete value</value>
+  </data><data name="Each rule needs a state and a selected color." xml:space="preserve">
+    <value xml:space="preserve">Each rule needs a state and a selected color.</value>
+  </data><data name="Use one rule per state." xml:space="preserve">
+    <value xml:space="preserve">Use one rule per state.</value>
+  </data><data name="Overlay controls   Ctrl+Alt+F9  Toggle drag  ·  Ctrl+Alt+F10  Toggle visibility" xml:space="preserve">
+    Overlay-Steuerung   Strg+Alt+F9  Verschieben umschalten  ·  Strg+Alt+F10  Sichtbarkeit umschalten
+  <value xml:space="preserve">Overlay controls   Ctrl+Alt+F9  Toggle drag  ·  Ctrl+Alt+F10  Toggle visibility</value></data><data name="Focus this field and press Ctrl or Alt with another key." xml:space="preserve">
+    <value xml:space="preserve">Focus this field and press Ctrl or Alt with another key.</value>
+  </data><data name="Game actions run only while Star Citizen is the foreground window." xml:space="preserve">
+    <value xml:space="preserve">Game actions run only while Star Citizen is the foreground window.</value>
+  </data><data name="Use Ctrl or Alt with another key. Shift is optional." xml:space="preserve">
+    <value xml:space="preserve">Use Ctrl or Alt with another key. Shift is optional.</value>
+  </data><data name="Key unavailable" xml:space="preserve">
+    <value xml:space="preserve">Key unavailable</value>
+  </data><data name="Inactive" xml:space="preserve">
+    <value xml:space="preserve">Inactive</value>
+  </data><data name="Receiving only" xml:space="preserve">
+    <value xml:space="preserve">Receiving only</value>
+  </data><data name="Search fields" xml:space="preserve">
+    <value xml:space="preserve">Search fields</value>
+  </data><data name="Widget preview" xml:space="preserve">
+    <value xml:space="preserve">Widget preview</value>
+  </data><data name="No matching fields" xml:space="preserve">
+    <value xml:space="preserve">No matching fields</value>
+  </data><data name="{0} fields  ·  {1} receiving" xml:space="preserve">
+    {0} Felder  ·  {1} empfangen
+  <value xml:space="preserve">{0} fields  ·  {1} receiving</value></data><data name="Select a field" xml:space="preserve">
+    <value xml:space="preserve">Select a field</value>
+  </data><data name="No value in the current stream" xml:space="preserve">
+    <value xml:space="preserve">No value in the current stream</value>
+  </data><data name="Receiving" xml:space="preserve">
+    <value xml:space="preserve">Receiving</value>
+  </data><data name="Recent samples · up to 60 seconds" xml:space="preserve">
+    Letzte Messwerte · bis zu 60 Sekunden
+  <value xml:space="preserve">Recent samples · up to 60 seconds</value></data><data name="Recent samples · waiting for values" xml:space="preserve">
+    Letzte Messwerte · warte auf Werte
+  <value xml:space="preserve">Recent samples · waiting for values</value></data><data name="Preview uses an example value" xml:space="preserve">
+    <value xml:space="preserve">Preview uses an example value</value>
+  </data><data name="Preview uses demo telemetry" xml:space="preserve">
+    <value xml:space="preserve">Preview uses demo telemetry</value>
+  </data><data name="Preview uses live telemetry" xml:space="preserve">
+    <value xml:space="preserve">Preview uses live telemetry</value>
+  </data><data name="Gauge" xml:space="preserve">
+    <value xml:space="preserve">Gauge</value>
+  </data><data name="Shields" xml:space="preserve">
+    <value xml:space="preserve">Shields</value>
+  </data><data name="Switch" xml:space="preserve">
+    <value xml:space="preserve">Switch</value>
+  </data><data name="Time" xml:space="preserve">
+    <value xml:space="preserve">Time</value>
+  </data><data name="Number" xml:space="preserve">
+    <value xml:space="preserve">Number</value>
+  </data><data name="Player" xml:space="preserve">
+    <value xml:space="preserve">Player</value>
+  </data><data name="Ship" xml:space="preserve">
+    <value xml:space="preserve">Ship</value>
+  </data><data name="Weapons" xml:space="preserve">
+    <value xml:space="preserve">Weapons</value>
+  </data><data name="Turret" xml:space="preserve">
+    <value xml:space="preserve">Turret</value>
+  </data><data name="Force feedback" xml:space="preserve">
+    <value xml:space="preserve">Force feedback</value>
+  </data><data name="Events" xml:space="preserve">
+    <value xml:space="preserve">Events</value>
+  </data><data name="Stream" xml:space="preserve">
+    <value xml:space="preserve">Stream</value>
+  </data><data name="Noise ammo" xml:space="preserve">
+    <value xml:space="preserve">Noise ammo</value>
+  </data><data name="Example" xml:space="preserve">
+    <value xml:space="preserve">Example</value>
+  </data><data name="Insert" xml:space="preserve">
+    <value xml:space="preserve">Insert</value>
+  </data><data name="Import file…" xml:space="preserve">
+    Datei importieren…
+  <value xml:space="preserve">Import file…</value></data><data name="Export…" xml:space="preserve">
+    Exportieren…
+  <value xml:space="preserve">Export…</value></data><data name="Template or layout (*.json)|*.json|All files (*.*)|*.*" xml:space="preserve">
+    <value xml:space="preserve">Template or layout (*.json)|*.json|All files (*.*)|*.*</value>
+  </data><data name="Template (*.json)|*.json" xml:space="preserve">
+    <value xml:space="preserve">Template (*.json)|*.json</value>
+  </data><data name="Saved · {0} widgets" xml:space="preserve">
+    Gespeichert · {0} Widgets
+  <value xml:space="preserve">Saved · {0} widgets</value></data><data name="Hold F8 to talk." xml:space="preserve">
+    <value xml:space="preserve">Hold F8 to talk.</value>
+  </data><data name="Voice commands are off." xml:space="preserve">
+    <value xml:space="preserve">Voice commands are off.</value>
+  </data><data name="Hold {0} to talk." xml:space="preserve">
+    <value xml:space="preserve">Hold {0} to talk.</value>
+  </data><data name="Windows could not attach background keyboard input." xml:space="preserve">
+    <value xml:space="preserve">Windows could not attach background keyboard input.</value>
+  </data><data name="Windows could not detach keyboard input." xml:space="preserve">
+    <value xml:space="preserve">Windows could not detach keyboard input.</value>
+  </data><data name="The selected microphone is unavailable. Choose another input." xml:space="preserve">
+    <value xml:space="preserve">The selected microphone is unavailable. Choose another input.</value>
+  </data><data name="Testing microphone · say a configured phrase, then click Finish test." xml:space="preserve">
+    Mikrofon wird getestet · sage einen konfigurierten Satz, dann klicke „Test beenden“.
+  <value xml:space="preserve">Testing microphone · say a configured phrase, then click Finish test.</value></data><data name="Listening · release the push-to-talk key to run the command." xml:space="preserve">
+    Höre zu · lasse die Push-to-Talk-Taste los, um den Befehl auszuführen.
+  <value xml:space="preserve">Listening · release the push-to-talk key to run the command.</value></data><data name="Microphone error. {0}" xml:space="preserve">
+    <value xml:space="preserve">Microphone error. {0}</value>
+  </data><data name="The microphone returned too little audio. Try again and speak before finishing." xml:space="preserve">
+    <value xml:space="preserve">The microphone returned too little audio. Try again and speak before finishing.</value>
+  </data><data name="No usable microphone signal. Check the selected input, mute switch, and Windows input volume." xml:space="preserve">
+    <value xml:space="preserve">No usable microphone signal. Check the selected input, mute switch, and Windows input volume.</value>
+  </data><data name="Heard “{0}” but confidence was only {1:P0} · command not run." xml:space="preserve">
+    „{0}“ erkannt, aber Zuverlässigkeit war nur {1:P0} · Befehl nicht ausgeführt.
+  <value xml:space="preserve">Heard “{0}” but confidence was only {1:P0} · command not run.</value></data><data name="Heard “{0}” · no matching phrase." xml:space="preserve">
+    „{0}“ erkannt · keine passende Satzbindung.
+  <value xml:space="preserve">Heard “{0}” · no matching phrase.</value></data><data name="Recognized “{0}” · test only." xml:space="preserve">
+    „{0}“ erkannt · nur Test.
+  <value xml:space="preserve">Recognized “{0}” · test only.</value></data><data name="Voicebox unavailable on 127.0.0.1:17493. {0}" xml:space="preserve">
+    <value xml:space="preserve">Voicebox unavailable on 127.0.0.1:17493. {0}</value>
+  </data><data name="Voice recognition timed out." xml:space="preserve">
+    <value xml:space="preserve">Voice recognition timed out.</value>
+  </data><data name="Voice recognition failed. {0}" xml:space="preserve">
+    <value xml:space="preserve">Voice recognition failed. {0}</value>
+  </data><data name="No Windows recognizer for {0}. Installed: {1}" xml:space="preserve">
+    <value xml:space="preserve">No Windows recognizer for {0}. Installed: {1}</value>
+  </data><data name="Enable voice commands" xml:space="preserve">
+    <value xml:space="preserve">Enable voice commands</value>
+  </data><data name="Show overlay" xml:space="preserve">
+    <value xml:space="preserve">Show overlay</value>
+  </data><data name="Hide overlay" xml:space="preserve">
+    <value xml:space="preserve">Hide overlay</value>
+  </data><data name="Toggle overlay" xml:space="preserve">
+    <value xml:space="preserve">Toggle overlay</value>
+  </data><data name="No Windows speech recognizers are installed." xml:space="preserve">
+    <value xml:space="preserve">No Windows speech recognizers are installed.</value>
+  </data><data name="Input level" xml:space="preserve">
+    <value xml:space="preserve">Input level</value>
+  </data><data name="HUD commands work independently of game action support. Game actions require Star Citizen to be in focus." xml:space="preserve">
+    <value xml:space="preserve">HUD commands work independently of game action support. Game actions require Star Citizen to be in focus.</value>
+  </data><data name="Hold {0}, say a configured phrase, then release the key." xml:space="preserve">
+    <value xml:space="preserve">Hold {0}, say a configured phrase, then release the key.</value>
+  </data><data name="Windows default microphone" xml:space="preserve">
+    <value xml:space="preserve">Windows default microphone</value>
+  </data><data name="Press a key by itself or with Shift or Alt." xml:space="preserve">
+    <value xml:space="preserve">Press a key by itself or with Shift or Alt.</value>
+  </data><data name="Enter a phrase and choose an action." xml:space="preserve">
+    <value xml:space="preserve">Enter a phrase and choose an action.</value>
+  </data><data name="That phrase already has a binding." xml:space="preserve">
+    <value xml:space="preserve">That phrase already has a binding.</value>
+  </data><data name="&#xA;Drag any widget to move it. Shift+drag moves its whole group." xml:space="preserve">
+    <value xml:space="preserve">
+Drag any widget to move it. Shift+drag moves its whole group.</value>
+  </data><data name="Exported to&#xA;{0}" xml:space="preserve">
+    <value xml:space="preserve">Exported to
+{0}</value>
+  </data><data name="Accent color" xml:space="preserve">
+    <value xml:space="preserve">Accent color</value>
+  </data><data name="Always on top" xml:space="preserve">
+    <value xml:space="preserve">Always on top</value>
+  </data><data name="Couldn’t create the Start menu shortcut." xml:space="preserve">
+    <value xml:space="preserve">Couldn’t create the Start menu shortcut.</value>
+  </data><data name="Couldn’t update the Start menu shortcut. {0}" xml:space="preserve">
+    <value xml:space="preserve">Couldn’t update the Start menu shortcut. {0}</value>
+  </data><data name="Decimal places (0–4)" xml:space="preserve">
+    <value xml:space="preserve">Decimal places (0–4)</value>
+  </data><data name="Deutsch" xml:space="preserve">
+    <value xml:space="preserve">Deutsch</value>
+  </data><data name="Height (48–450)" xml:space="preserve">
+    <value xml:space="preserve">Height (48–450)</value>
+  </data><data name="Language code" xml:space="preserve">
+    <value xml:space="preserve">Language code</value>
+  </data><data name="Layout data" xml:space="preserve">
+    <value xml:space="preserve">Layout data</value>
+  </data><data name="Maximum" xml:space="preserve">
+    <value xml:space="preserve">Maximum</value>
+  </data><data name="Minimum" xml:space="preserve">
+    <value xml:space="preserve">Minimum</value>
+  </data><data name="Opacity (10–100%)" xml:space="preserve">
+    <value xml:space="preserve">Opacity (10–100%)</value>
+  </data><data name="Overlay group (type a name or leave blank)" xml:space="preserve">
+    <value xml:space="preserve">Overlay group (type a name or leave blank)</value>
+  </data><data name="Overlay header (optional)" xml:space="preserve">
+    <value xml:space="preserve">Overlay header (optional)</value>
+  </data><data name="Press a key combination" xml:space="preserve">
+    <value xml:space="preserve">Press a key combination</value>
+  </data><data name="Push-to-talk key" xml:space="preserve">
+    <value xml:space="preserve">Push-to-talk key</value>
+  </data><data name="Range and values" xml:space="preserve">
+    <value xml:space="preserve">Range and values</value>
+  </data><data name="Refresh field list" xml:space="preserve">
+    <value xml:space="preserve">Refresh field list</value>
+  </data><data name="Settings" xml:space="preserve">
+    <value xml:space="preserve">Settings</value>
+  </data><data name="Settings and voice data" xml:space="preserve">
+    <value xml:space="preserve">Settings and voice data</value>
+  </data><data name="Shortcut" xml:space="preserve">
+    <value xml:space="preserve">Shortcut</value>
+  </data><data name="Speech recognizer" xml:space="preserve">
+    <value xml:space="preserve">Speech recognizer</value>
+  </data><data name="Spoken phrase" xml:space="preserve">
+    <value xml:space="preserve">Spoken phrase</value>
+  </data><data name="Start minimized to tray" xml:space="preserve">
+    <value xml:space="preserve">Start minimized to tray</value>
+  </data><data name="Start with Windows" xml:space="preserve">
+    <value xml:space="preserve">Start with Windows</value>
+  </data><data name="Status" xml:space="preserve">
+    <value xml:space="preserve">Status</value>
+  </data><data name="Telemetry field" xml:space="preserve">
+    <value xml:space="preserve">Telemetry field</value>
+  </data><data name="Templates…" xml:space="preserve">
+    <value xml:space="preserve">Templates…</value>
+  </data><data name="To tray" xml:space="preserve">
+    <value xml:space="preserve">To tray</value>
+  </data><data name="Unit suffix" xml:space="preserve">
+    <value xml:space="preserve">Unit suffix</value>
+  </data><data name="Use this field" xml:space="preserve">
+    <value xml:space="preserve">Use this field</value>
+  </data><data name="Widget name" xml:space="preserve">
+    <value xml:space="preserve">Widget name</value>
+  </data><data name="Widget settings" xml:space="preserve">
+    <value xml:space="preserve">Widget settings</value>
+  </data><data name="Width (120–800)" xml:space="preserve">
+    <value xml:space="preserve">Width (120–800)</value>
+  </data></root>

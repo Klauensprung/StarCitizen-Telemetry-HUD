@@ -1,0 +1,52 @@
+{
+  "//": "Flight HUD template. Instruments are placed with expressions over the work area: l/t/r/b (edges), sw/sh (size), cx/cy (center), plus w/h (this widget's size). min()/max()/round() are available. Copy this file to %AppData%\\StarCitizenOverlay\\templates\\flight-hud.json to customize it without rebuilding.",
+  "group": "Flight HUD",
+  "statusGap": 6,
+  "instruments": [
+    { "field": "Vehicle.MasterMode.Mode", "label": "Flight mode", "display": "Text", "x": "l+0.17*sw", "y": "cy-214", "w": 120, "h": 36, "hideTitle": true },
+    { "field": "Actor.State.OperatorMode", "label": "Operator mode", "display": "Text", "x": "l+0.17*sw", "y": "cy-174", "w": 120, "h": 42 },
+    { "field": "Vehicle.Flight.Instruments.Speed", "label": "Speed", "display": "Tape", "x": "l+0.17*sw", "y": "cy-130", "w": 120, "h": 260, "max": 1500, "unit": "m/s" },
+    { "field": "Vehicle.Flight.Instruments.GMeter", "label": "G force", "display": "Dial", "x": "l+0.06*sw", "y": "cy-60", "w": 120, "h": 120, "max": 9, "unit": "G", "decimals": 1 },
+    { "field": "Vehicle.ReportedHealth", "label": "Ship health", "display": "Bar", "x": "l+0.06*sw", "y": "cy+72", "w": 134, "h": 46, "showPercent": true },
+    { "field": "Vehicle.Shields", "label": "Shields", "display": "Shield", "x": "l+0.06*sw", "y": "cy+124", "w": 134, "h": 64 },
+    { "field": "Actor.State.Location", "label": "Current location", "display": "Text", "x": "l+16", "y": "t+18", "w": "min(480,max(150,(sw-520)/2))", "h": 88 },
+    { "field": "Actor.State.TrackedContract", "label": "Current contract", "display": "Text", "x": "r-w-16", "y": "t+18", "w": "min(480,max(150,(sw-520)/2))", "h": 88 },
+    { "field": "Vehicle.Flight.Instruments.Heading", "label": "Ship heading", "display": "HeadingBar", "x": "cx-228", "y": "t+32", "w": 320, "h": 76, "max": 360, "unit": "°" },
+    { "field": "Vehicle.Flight.Instruments.Heading", "label": "Compass", "display": "Compass", "x": "cx+104", "y": "t+8", "w": 124, "h": 124, "max": 360, "unit": "°" },
+    { "field": "Vehicle.Flight.Instruments.Altitude", "label": "Altitude", "display": "Tape", "x": "r-408", "y": "cy-130", "w": 120, "h": 260, "max": 30000, "unit": "m" },
+    { "field": "Vehicle.Flight.Instruments.RadarAltitude", "label": "Radar altitude", "display": "Tape", "x": "r-276", "y": "cy-130", "w": 120, "h": 260, "max": 2000, "unit": "m" },
+    { "field": "Vehicle.Flight.Instruments.VerticalSpeed", "label": "Vertical speed", "display": "Tape", "x": "r-144", "y": "cy-130", "w": 120, "h": 260, "min": -100, "max": 100, "unit": "m/s" },
+    { "field": "Vehicle.Flight.Instruments.Boost.Output", "label": "Boost output", "display": "Bar", "x": "r-150", "y": "t+110", "w": 134, "h": 46, "showPercent": true },
+    { "field": "Vehicle.Flight.Instruments.Boost.Reserves", "label": "Boost reserve", "display": "Bar", "x": "r-150", "y": "t+162", "w": 134, "h": 46, "showPercent": true },
+    { "field": "Vehicle.Flight.Instruments.HydrogenFuel", "label": "Hydrogen fuel", "display": "Bar", "x": "r-150", "y": "t+214", "w": 134, "h": 46, "showPercent": true },
+    { "field": "Vehicle.Flight.Instruments.ReportedQuantumFuel", "label": "Quantum fuel", "display": "Bar", "x": "r-150", "y": "t+266", "w": 134, "h": 46, "showPercent": true }
+  ],
+  "statusGroups": [
+    {
+      "edge": "left",
+      "columns": 5,
+      "items": [
+        { "field": "Vehicle.Flight.Settings.Coupled.Active", "label": "Coupled" },
+        { "field": "Vehicle.Flight.Settings.Esp.Active", "label": "ESP" },
+        { "field": "Vehicle.Flight.Settings.GSafe.Active", "label": "G-Safe" },
+        { "field": "Vehicle.Flight.Settings.GSafeDisabledByBoost", "label": "G-Safe / boost" },
+        { "field": "Vehicle.Flight.Instruments.Boost.Engaged", "label": "Boost" },
+        { "field": "Vehicle.LightsOn", "label": "Lights" },
+        { "field": "Vehicle.Flight.LandingGear", "label": "Landing gear" },
+        { "field": "Vehicle.Flight.IsLanded", "label": "Landed" }
+      ]
+    },
+    {
+      "edge": "right",
+      "columns": 3,
+      "items": [
+        { "field": "Vehicle.QuantumTravel.State", "label": "QT state" },
+        { "field": "Vehicle.QuantumTravel.Destination.DisplayName", "label": "QT destination" },
+        { "field": "Vehicle.QuantumTravel.EtaSeconds", "label": "QT ETA" },
+        { "field": "Vehicle.QuantumTravel.RemainingDistanceMeters", "label": "QT distance", "unit": "m" },
+        { "field": "Actor.Pressure", "label": "Pressure", "unit": "atm" },
+        { "field": "Vehicle.Flight.Instruments.AtmosphericDensity", "label": "Air density", "unit": "kg/m^3" }
+      ]
+    }
+  ]
+}
