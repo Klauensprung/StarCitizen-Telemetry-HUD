@@ -12,10 +12,10 @@ Open the published executable once. After that, press the Windows key and search
 
 ## Run
 
-Use the .NET 11 SDK to build both Windows targets. The .NET 10 SDK can build the .NET 10 target with `-p:TargetFrameworks=net10.0-windows`.
+Use the .NET 11 SDK to build.
 
 ```powershell
-dotnet run --framework net10.0-windows -- --demo
+dotnet run -- --demo
 ```
 
 For live telemetry, run without `--demo` and enable **Game Telemetry** in Star Citizen’s FOIP settings (also enable **Game Telemetry Actions** for in-game hotkeys). The HUD reads the passphrase from the local Star Citizen profile automatically; it does not need an environment variable or save the passphrase in HUD settings. Use borderless or windowed mode. [Telemetry setup guide](https://github.com/ROBdk97/star-citizen-local-telemetry/blob/main/docs/setup.md)
@@ -26,9 +26,11 @@ For live telemetry, run without `--demo` and enable **Game Telemetry** in Star C
 | --- | --- |
 | Ctrl+Alt+F9 | Toggle HUD drag and click-through modes |
 | Ctrl+Alt+F10 | Hide or show the HUD |
-| Drag a HUD widget | Move its group |
-| Shift+drag a HUD widget | Move only that widget |
+| Drag a HUD widget | Move only that widget |
+| Shift+drag a HUD widget | Move its whole group |
 | Drop a widget on a group in the list | Move it to that group. Drop on **Ungrouped** to remove it |
+| Ctrl+D | Duplicate the selected widget |
+| Ctrl+Z | Restore the last removed widget |
 
 Create groups with **Overlay group** and expand or collapse them with their arrows. Use **Telemetry explorer** to browse fields and preview widgets. **Edit state rules** maps states to colors, circles, and optional text. Game-action hotkeys require a build that advertises those actions.
 

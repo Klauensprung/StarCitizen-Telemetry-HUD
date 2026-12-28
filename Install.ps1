@@ -18,7 +18,7 @@ if (-not $ExecutablePath) {
             throw 'Keep Install.ps1 beside StarCitizenOverlay.exe, or run it from the source folder.'
         }
         $publishDir = Join-Path $PSScriptRoot 'artifacts/install-win-x64'
-        & dotnet publish $project -c Release -f net10.0-windows -r win-x64 --self-contained true -p:TargetFrameworks=net10.0-windows -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o $publishDir
+        & dotnet publish $project -c Release -f net11.0-windows -r win-x64 --self-contained true -p:TargetFrameworks=net11.0-windows -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o $publishDir
         if ($LASTEXITCODE -ne 0) { throw 'Building the Windows installer payload failed.' }
         $ExecutablePath = Join-Path $publishDir $exeName
     }
