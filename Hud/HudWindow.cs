@@ -19,22 +19,30 @@ sealed class HudWindow : Window
     private bool editing;
     private bool dragging;
     private bool moveGroup;
+    private bool snapEnabled;
     private bool overlayVisible = true;
     private bool hasValue;
     private Point lastPosition;
+    private Point dragWindowStart;
+    private Point dragMouseStart;
+    /// <summary>All live overlay windows, used as snap targets while dragging.</summary>
+    private static readonly List<HudWindow> OpenWindows = [];
+    private const double GridStep = 10, SnapDistance = 8, GridSnapDistance = 2;
     public event Action<double, double, bool>? Moving;
     public event Action? DragFinished;
 
     public HudWindow(Widget widget)
     {
         this.widget = widget;
+        OpenWindows.Add(this);
+        Closed += (_, _) => OpenWindows.Remove(this);
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
         AllowsTransparency = true;
         Background = Brushes.Transparent;
         ShowInTaskbar = false;
         ShowActivated = false;
-        Topmost = true;
+        Topmost = AppSettings.Current.OverlayAlwaysOnTop;
         Width = widget.Width;
         Height = widget.Height;
         Left = widget.X;
@@ -45,17 +53,121 @@ sealed class HudWindow : Window
         MouseLeftButtonDown += (_, e) =>
         {
             if (!editing || e.ButtonState != MouseButtonState.Pressed) return;
-            lastPosition = new Point(Left, Top);
-            moveGroup = (Keyboard.Modifiers & ModifierKeys.Shift) == 0;
-            dragging = true;
-            try { DragMove(); }
-            finally
-            {
-                ReportMovement();
-                dragging = false;
-                DragFinished?.Invoke();
-            }
+            BeginWidgetDrag();
         };
+    }
+
+    private void BeginWidgetDrag()
+    {
+        lastPosition = new Point(Left, Top);
+        // These windows never take focus, so Keyboard.Modifiers can be stale; poll the key instead.
+        moveGroup = Native.IsKeyDown(Native.VkShift);
+        snapEnabled = !Native.IsKeyDown(Native.VkControl);
+        dragWindowStart = new Point(Left, Top);
+        dragMouseStart = Mouse.GetPosition(null);
+        dragging = true;
+        CaptureMouse();
+        MouseMove += OnWidgetDragMove;
+        MouseUp += OnWidgetDragEnd;
+    }
+
+    private void OnWidgetDragMove(object? sender, MouseEventArgs e)
+    {
+        if (!dragging) return;
+        var now = Mouse.GetPosition(null);
+        double x = dragWindowStart.X + now.X - dragMouseStart.X;
+        double y = dragWindowStart.Y + now.Y - dragMouseStart.Y;
+        // Keep the widget reachable, then snap to grid and nearby widget edges.
+        x = Math.Clamp(x, SystemParameters.VirtualScreenLeft,
+            SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth - Width);
+        y = Math.Clamp(y, SystemParameters.VirtualScreenTop,
+            SystemParameters.VirtualScreenTop + SystemParameters.VirtualScreenHeight - Height);
+        if (snapEnabled)
+        {
+            x = SnapAxis(x, Width, horizontal: true, out double verticalGuide);
+            y = SnapAxis(y, Height, horizontal: false, out double horizontalGuide);
+            SnapGuides.Show(verticalGuide, horizontalGuide);
+        }
+        else
+            SnapGuides.Show(0, 0); // Ctrl released mid-drag: clear any leftover guides
+        if (x != Left || y != Top)
+        {
+            Left = x;
+            Top = y;
+        }
+    }
+
+    private void OnWidgetDragEnd(object? sender, MouseButtonEventArgs e)
+    {
+        if (!dragging) return;
+        ReportMovement();
+        dragging = false;
+        MouseMove -= OnWidgetDragMove;
+        MouseUp -= OnWidgetDragEnd;
+        ReleaseMouseCapture();
+        SnapGuides.Hide();
+        DragFinished?.Invoke();
+    }
+
+    /// <summary>
+    /// Snaps <paramref name="position"/> to the nearest widget/screen edge or center within
+    /// <see cref="SnapDistance"/> on the matching axis (a guide line is reported for
+    /// alignment snaps); otherwise falls back to the <see cref="GridStep"/> grid as a small
+    /// magnet within <see cref="GridSnapDistance"/> so free dragging stays smooth. The
+    /// targets list is reused across calls so dragging allocates nothing.
+    /// </summary>
+    private readonly List<double> snapTargets = [];
+
+    private double SnapAxis(double position, double size, bool horizontal, out double guide)
+    {
+        guide = 0;
+        var targets = snapTargets;
+        targets.Clear();
+        if (horizontal)
+        {
+            double screenWidth = SystemParameters.VirtualScreenWidth;
+            targets.Add(SystemParameters.VirtualScreenLeft);
+            targets.Add(SystemParameters.VirtualScreenLeft + screenWidth / 2);
+            targets.Add(SystemParameters.VirtualScreenLeft + screenWidth);
+            foreach (HudWindow other in OpenWindows)
+            {
+                if (ReferenceEquals(other, this) || !other.IsVisible) continue;
+                targets.Add(other.Left);
+                targets.Add(other.Left + other.Width / 2);
+                targets.Add(other.Left + other.Width);
+            }
+        }
+        else
+        {
+            double screenHeight = SystemParameters.VirtualScreenHeight;
+            targets.Add(SystemParameters.VirtualScreenTop);
+            targets.Add(SystemParameters.VirtualScreenTop + screenHeight / 2);
+            targets.Add(SystemParameters.VirtualScreenTop + screenHeight);
+            foreach (HudWindow other in OpenWindows)
+            {
+                if (ReferenceEquals(other, this) || !other.IsVisible) continue;
+                targets.Add(other.Top);
+                targets.Add(other.Top + other.Height / 2);
+                targets.Add(other.Top + other.Height);
+            }
+        }
+        double half = size / 2;
+        double best = SnapDistance, bestPosition = position;
+        foreach (double target in targets)
+            for (int k = 0; k < 3; k++)
+            {
+                double candidate = target - k * half;
+                double distance = Math.Abs(candidate - position);
+                if (distance <= SnapDistance && distance < best)
+                {
+                    best = distance;
+                    bestPosition = candidate;
+                    guide = target;
+                }
+            }
+        if (guide != 0) return bestPosition;
+        double gridded = Math.Round(position / GridStep) * GridStep;
+        return Math.Abs(gridded - position) <= GridSnapDistance ? gridded : position;
     }
 
     private void ReportMovement()
@@ -74,11 +186,19 @@ sealed class HudWindow : Window
         Top = widget.Y;
     }
 
+    public void SyncLayout()
+    {
+        Width = widget.Width;
+        Height = widget.Height;
+        visual.InvalidateVisual();
+    }
+
     public void SetEditing(bool value)
     {
         editing = value;
         visual.Editing = value;
         Cursor = value ? Cursors.SizeAll : null;
+        ToolTip = value ? Loc.T("Drag to move this widget · Shift+drag moves the whole group · Snaps to grid and nearby widgets · Ctrl+drag disables snapping") : null;
         ApplyWindowStyle();
         visual.InvalidateVisual();
         UpdateVisibility();
@@ -158,6 +278,13 @@ sealed class HudVisual(Widget widget) : FrameworkElement
     private long animationStarted;
     public object? Value => value;
     public bool Editing { get; set; }
+
+    // Frozen brushes are immutable and shared across renders; caching avoids
+    // re-parsing colors on every frame of the value animations.
+    // Declared before the brushes below so static initialization order is safe.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Brush> ColorCache = new();
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(Color, double), Brush> FadedBrushes = new();
+
     private static readonly Brush White = BrushFrom("#F3FCFF");
     private static readonly Brush Muted = BrushFrom("#B9D0DB");
     private static readonly Brush Track = BrushFrom("#AB354957");
@@ -170,19 +297,23 @@ sealed class HudVisual(Widget widget) : FrameworkElement
     private static readonly Typeface Strong = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
     private static readonly Typeface Readout = new("Consolas");
 
-    internal static Brush BrushFrom(string color)
-    {
-        var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
-        brush.Freeze();
-        return brush;
-    }
+    internal static Brush BrushFrom(string color) =>
+        ColorCache.GetOrAdd(color, static value =>
+        {
+            var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(value));
+            brush.Freeze();
+            return brush;
+        });
 
     private static Brush WithOpacity(Brush brush, double opacity)
     {
         if (brush is not SolidColorBrush solid) return brush;
-        var faded = new SolidColorBrush(solid.Color) { Opacity = opacity };
-        faded.Freeze();
-        return faded;
+        return FadedBrushes.GetOrAdd((solid.Color, opacity), static entry =>
+        {
+            var faded = new SolidColorBrush(entry.Item1) { Opacity = entry.Item2 };
+            faded.Freeze();
+            return faded;
+        });
     }
 
     internal static (double Min, double Max) Bounds(Widget widget, object? value) =>
@@ -792,6 +923,13 @@ sealed class HudVisual(Widget widget) : FrameworkElement
 
 static class Native
 {
+    public const int VkShift = 0x10, VkControl = 0x11;
+
+    public static bool IsKeyDown(int virtualKey) => GetAsyncKeyState(virtualKey) < 0;
+
+    [DllImport("user32.dll")]
+    public static extern short GetAsyncKeyState(int virtualKey);
+
     [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
     public static extern int GetWindowLong(IntPtr hwnd, int index);
 

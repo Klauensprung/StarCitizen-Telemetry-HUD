@@ -11,6 +11,26 @@ internal static class StartMenuShortcut
     private const string ExecutableName = "StarCitizenOverlay.exe";
     internal const string EntryName = "Star Citizen Telemetry HUD.lnk";
 
+    private static string? ShortcutPath()
+    {
+        string? programs = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
+        return string.IsNullOrWhiteSpace(programs) ? null : Path.Combine(programs, EntryName);
+    }
+
+    /// <summary>True when the Start menu shortcut exists for the current user.</summary>
+    internal static bool ExistsForCurrentUser()
+    {
+        string? path = ShortcutPath();
+        return path is not null && File.Exists(path);
+    }
+
+    /// <summary>Removes the Start menu shortcut; throws when the file cannot be deleted.</summary>
+    internal static void RemoveForCurrentUser()
+    {
+        string? path = ShortcutPath();
+        if (path is not null && File.Exists(path)) File.Delete(path);
+    }
+
     internal static void EnsureForCurrentUser()
     {
         string? executable = Environment.ProcessPath;

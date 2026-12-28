@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Speech.Recognition;
 using System.Windows;
@@ -10,7 +11,7 @@ using ROBdk97.ScLocalTelemetry.Actions;
 
 namespace StarCitizenOverlay;
 
-sealed class VoiceWindow : Window
+sealed class VoicePanel : UserControl
 {
     private sealed record Choice(string Key, string Title);
     private sealed record Row(VoiceBinding Binding, string Phrase, string Action);
@@ -26,30 +27,21 @@ sealed class VoiceWindow : Window
     private readonly ComboBox backend = new() { ItemsSource = Enum.GetValues<VoiceBackend>(), MinWidth = 130 };
     private readonly ComboBox language = new() { MinWidth = 120, IsEditable = true };
     private readonly ComboBox microphone = new() { MinWidth = 250, DisplayMemberPath = nameof(MicrophoneChoice.Name) };
-    private readonly CheckBox enabled = new() { Content = "Enable voice commands" };
+    private readonly CheckBox enabled = new() { Content = Loc.T("Enable voice commands") };
     private readonly TextBox phrase = new() { MinWidth = 215 };
     private readonly ComboBox action = new() { DisplayMemberPath = nameof(Choice.Title), IsTextSearchEnabled = true, MinWidth = 250 };
     private readonly ListView bindings = new();
     private readonly Choice[] choices;
 
-    public VoiceWindow(VoiceCommands voice)
+    public VoicePanel(VoiceCommands voice)
     {
         this.voice = voice;
         choices = new[]
         {
-            new Choice("hud:show", "Show overlay"), new("hud:hide", "Hide overlay"), new("hud:toggle", "Toggle overlay")
-        }.Concat(GameToggles.Known.Select(toggle => new Choice("toggle:" + toggle.Id, "Toggle · " + toggle.Name)))
-            .Concat(GameActions.Known.Select(trigger => new Choice("trigger:" + trigger.Name, "Trigger · " + trigger.Name))).ToArray();
+            new Choice("hud:show", Loc.T("Show overlay")), new("hud:hide", Loc.T("Hide overlay")), new("hud:toggle", Loc.T("Toggle overlay"))
+        }.Concat(GameToggles.Known.Select(toggle => new Choice("toggle:" + toggle.Id, Loc.T("Toggle · ") + toggle.Name)))
+            .Concat(GameActions.Known.Select(trigger => new Choice("trigger:" + trigger.Name, Loc.T("Trigger · ") + trigger.Name))).ToArray();
 
-        Title = "Voice commands";
-        Width = 780;
-        Height = 610;
-        MinWidth = 620;
-        MinHeight = 525;
-        WindowStartupLocation = WindowStartupLocation.CenterOwner;
-#pragma warning disable WPF0001
-        ThemeMode = ThemeMode.Dark;
-#pragma warning restore WPF0001
         Background = HudVisual.BrushFrom("#101824");
         Foreground = HudVisual.BrushFrom("#E2F1F6");
         FontFamily = new FontFamily("Segoe UI");
@@ -60,7 +52,6 @@ sealed class VoiceWindow : Window
         var header = new StackPanel();
         DockPanel.SetDock(header, Dock.Top);
         root.Children.Add(header);
-        header.Children.Add(Controller.Heading("Voice commands", 24));
         header.Children.Add(instructions);
         status.Foreground = HudVisual.BrushFrom("#83E4DA");
         status.Margin = new Thickness(0, 0, 0, 12);
@@ -70,24 +61,29 @@ sealed class VoiceWindow : Window
         header.Children.Add(options);
         AddField(options, "Speech recognizer", backend);
         AddField(options, "Language code", language);
+        var detected = new TextBlock
+        {
+            FontSize = 11, MaxWidth = 300, TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, -4, 8, 5), Foreground = HudVisual.BrushFrom("#9FB8C4")
+        };
+        options.Children.Add(detected);
         AddField(options, "Push-to-talk key", hotkey);
         desiredKey = voice.Settings.PushToTalk;
         desiredModifiers = voice.Settings.PushToTalkModifiers;
         hotkey.Text = VoiceCommands.ShortcutLabel(desiredKey, desiredModifiers);
-        hotkey.ToolTip = "Click here, then press a key by itself or with Shift or Alt.";
+        hotkey.ToolTip = Loc.T("Click here, then press a key by itself or with Shift or Alt.");
         hotkey.PreviewKeyDown += CaptureHotkey;
         enabled.Margin = new Thickness(6, 15, 10, 5);
         options.Children.Add(enabled);
         var save = Controller.AddButton(options, "Apply settings", SaveSettings);
         save.VerticalAlignment = VerticalAlignment.Bottom;
         backend.SelectedItem = voice.Settings.Backend;
-        try
-        {
-            language.ItemsSource = new[] { "en", "de" }.Concat(SpeechRecognitionEngine.InstalledRecognizers()
-                .Select(item => item.Culture.Name)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-        }
-        catch (Exception) { language.ItemsSource = new[] { "en", "de" }; }
-        language.Text = voice.Settings.Language;
+        string[] installed = VoiceCommands.InstalledLanguages();
+        language.ItemsSource = new[] { "en", "de" }.Concat(installed).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        language.Text = AutoDetectLanguage(installed, voice.Settings.Language);
+        detected.Text = installed.Length > 0
+            ? Loc.F("Detected Windows recognizers: {0}", string.Join(", ", installed))
+            : Loc.T("No Windows speech recognizers are installed.");
         enabled.IsChecked = voice.Settings.Enabled;
 
         var audio = new WrapPanel { Margin = new Thickness(0, 0, 0, 9) };
@@ -101,7 +97,7 @@ sealed class VoiceWindow : Window
             backend.SelectedItem is VoiceBackend current ? current : voice.Settings.Backend, language.Text.Trim()));
         testInput.VerticalAlignment = VerticalAlignment.Bottom;
         var meter = new StackPanel { Margin = new Thickness(3, 7, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-        meter.Children.Add(new TextBlock { Text = "Input level", Margin = new Thickness(0, 0, 0, 4) });
+        meter.Children.Add(new TextBlock { Text = Loc.T("Input level"), Margin = new Thickness(0, 0, 0, 4) });
         meter.Children.Add(level);
         audio.Children.Add(meter);
         RefreshMicrophones(voice.Settings.Microphone);
@@ -124,21 +120,16 @@ sealed class VoiceWindow : Window
         footer.Children.Add(notice);
         footer.Children.Add(new TextBlock
         {
-            Text = "HUD commands work independently of game action support. Game actions require Star Citizen to be in focus.",
+            Text = Loc.T("HUD commands work independently of game action support. Game actions require Star Citizen to be in focus."),
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0)
         });
 
         var columns = new GridView();
-        columns.Columns.Add(new GridViewColumn { Header = "Phrase", Width = 230, DisplayMemberBinding = new System.Windows.Data.Binding(nameof(Row.Phrase)) });
-        columns.Columns.Add(new GridViewColumn { Header = "Action", Width = 350, DisplayMemberBinding = new System.Windows.Data.Binding(nameof(Row.Action)) });
+        columns.Columns.Add(new GridViewColumn { Header = Loc.T("Phrase"), Width = 230, DisplayMemberBinding = new System.Windows.Data.Binding(nameof(Row.Phrase)) });
+        columns.Columns.Add(new GridViewColumn { Header = Loc.T("Action"), Width = 350, DisplayMemberBinding = new System.Windows.Data.Binding(nameof(Row.Action)) });
         bindings.View = columns;
         root.Children.Add(bindings);
         voice.Changed += RefreshStatus;
-        Closed += (_, _) =>
-        {
-            voice.Changed -= RefreshStatus;
-            voice.CancelMicrophoneTest();
-        };
         RefreshBindings();
         RefreshStatus();
     }
@@ -146,18 +137,33 @@ sealed class VoiceWindow : Window
     private static void AddField(Panel panel, string label, Control control)
     {
         var stack = new StackPanel { Margin = new Thickness(0, 0, 9, 5) };
-        stack.Children.Add(new Label { Content = label, Target = control, Padding = new Thickness(0, 0, 0, 3) });
+        stack.Children.Add(new Label { Content = Loc.T(label), Target = control, Padding = new Thickness(0, 0, 0, 3) });
         stack.Children.Add(control);
         panel.Children.Add(stack);
     }
 
     public bool IsChoosingHotkey => hotkey.IsKeyboardFocusWithin;
 
+    /// <summary>
+    /// Keeps the configured language when a Windows recognizer for it exists; otherwise falls back to
+    /// the Windows display language, then to any installed recognizer, so voice works out of the box.
+    /// </summary>
+    private static string AutoDetectLanguage(string[] installed, string current)
+    {
+        if (installed.Length == 0) return current;
+        if (installed.Any(item => item.Equals(current, StringComparison.OrdinalIgnoreCase))) return current;
+        string ui = CultureInfo.CurrentUICulture.Name;
+        string uiBase = ui.Split('-')[0];
+        return installed.FirstOrDefault(item => item.Equals(ui, StringComparison.OrdinalIgnoreCase))
+            ?? installed.FirstOrDefault(item => item.Split('-')[0].Equals(uiBase, StringComparison.OrdinalIgnoreCase))
+            ?? installed[0];
+    }
+
     private void RefreshStatus()
     {
         status.Text = voice.Status;
-        instructions.Text = $"Hold {VoiceCommands.ShortcutLabel(voice.Settings.PushToTalk, voice.Settings.PushToTalkModifiers)}, say a configured phrase, then release the key.";
-        testInput.Content = voice.IsTesting ? "Finish test" : "Test microphone";
+        instructions.Text = Loc.F("Hold {0}, say a configured phrase, then release the key.", VoiceCommands.ShortcutLabel(voice.Settings.PushToTalk, voice.Settings.PushToTalkModifiers));
+        testInput.Content = Loc.T(voice.IsTesting ? "Finish test" : "Test microphone");
         double peak = voice.InputLevel;
         level.Value = peak <= .001 ? 0 : Math.Clamp((20 * Math.Log10(peak) + 60) / 60 * 100, 0, 100);
     }
@@ -171,13 +177,13 @@ sealed class VoiceWindow : Window
         try { available = VoiceCommands.Microphones().ToArray(); }
         catch (Exception)
         {
-            available = [new MicrophoneChoice(null, "Windows default microphone", -1)];
-            notice.Text = "Couldn’t list microphones. Refresh to try again.";
+            available = [new MicrophoneChoice(null, Loc.T("Windows default microphone"), -1)];
+            notice.Text = Loc.T("Couldn’t list microphones. Refresh to try again.");
         }
         var selected = available.FirstOrDefault(item => string.Equals(item.Id, selection, StringComparison.OrdinalIgnoreCase));
         if (selected is null)
         {
-            selected = new MicrophoneChoice(selection, "Unavailable · " + selection?.Split('|')[0], -2);
+            selected = new MicrophoneChoice(selection, Loc.T("Unavailable · ") + selection?.Split('|')[0], -2);
             available = [.. available, selected];
         }
         microphone.ItemsSource = available;
@@ -192,7 +198,7 @@ sealed class VoiceWindow : Window
         var modifiers = Keyboard.Modifiers;
         if (!VoiceCommands.IsPushToTalkKey(key, modifiers))
         {
-            notice.Text = "Press a key by itself or with Shift or Alt.";
+            notice.Text = Loc.T("Press a key by itself or with Shift or Alt.");
             return;
         }
         desiredKey = key;
@@ -205,7 +211,7 @@ sealed class VoiceWindow : Window
     {
         if (backend.SelectedItem is not VoiceBackend recognizer || string.IsNullOrWhiteSpace(language.Text))
         {
-            notice.Text = "Choose a recognizer and enter a language code.";
+            notice.Text = Loc.T("Choose a recognizer and enter a language code.");
             return;
         }
         var settings = voice.Settings;
@@ -226,12 +232,12 @@ sealed class VoiceWindow : Window
         string text = phrase.Text.Trim();
         if (VoiceCommands.Normalize(text).Length == 0 || action.SelectedItem is not Choice choice)
         {
-            notice.Text = "Enter a phrase and choose an action.";
+            notice.Text = Loc.T("Enter a phrase and choose an action.");
             return;
         }
         if (VoiceCommands.Match(text, voice.Settings.Bindings) is not null)
         {
-            notice.Text = "That phrase already has a binding.";
+            notice.Text = Loc.T("That phrase already has a binding.");
             return;
         }
         var binding = new VoiceBinding(text, choice.Key);

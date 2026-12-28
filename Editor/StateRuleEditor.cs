@@ -10,7 +10,7 @@ using System.Windows.Threading;
 
 namespace StarCitizenOverlay;
 
-sealed class StateRuleEditor : Window
+sealed class StateRuleEditor : UserControl
 {
     private readonly ObservableCollection<StateRule> rules;
     private readonly DataGrid table = new();
@@ -25,19 +25,15 @@ sealed class StateRuleEditor : Window
     private object? live;
     public StateRule[] Result { get; private set; } = [];
 
+    /// <summary>Raised when the user accepts the rules ("Use rules").</summary>
+    public event Action? Applied;
+    /// <summary>Raised when the user dismisses the editor ("Cancel").</summary>
+    public event Action? Cancelled;
+
     public StateRuleEditor(Widget widget, Func<(string[] Suggestions, object? Current)> readStates)
     {
         this.widget = widget;
         this.readStates = readStates;
-        Title = "State rules";
-        Width = 760;
-        Height = 550;
-        MinWidth = 640;
-        MinHeight = 430;
-        WindowStartupLocation = WindowStartupLocation.CenterOwner;
-#pragma warning disable WPF0001
-        ThemeMode = ThemeMode.Dark;
-#pragma warning restore WPF0001
         Background = HudVisual.BrushFrom("#101824");
         Foreground = HudVisual.BrushFrom("#E2F1F6");
         FontFamily = new FontFamily("Segoe UI");
@@ -48,7 +44,7 @@ sealed class StateRuleEditor : Window
         var header = new StackPanel();
         DockPanel.SetDock(header, Dock.Top);
         root.Children.Add(header);
-        header.Children.Add(Controller.Heading("State rules", 23));
+        header.Children.Add(Controller.Heading(Loc.T("State rules"), 23));
         header.Children.Add(new TextBlock
         {
             Text = widget.Field,
@@ -74,7 +70,7 @@ sealed class StateRuleEditor : Window
         var footer = new StackPanel { Margin = new Thickness(0, 9, 0, 0) };
         DockPanel.SetDock(footer, Dock.Bottom);
         root.Children.Add(footer);
-        footer.Children.Add(Controller.Heading("Rule preview", 14));
+        footer.Children.Add(Controller.Heading(Loc.T("Rule preview"), 14));
         footer.Children.Add(Controller.PanelFrame(preview, "#0B131E", new Thickness(1)));
         notice.Foreground = HudVisual.BrushFrom("#FFC18A");
         notice.Margin = new Thickness(0, 5, 0, 4);
@@ -84,7 +80,7 @@ sealed class StateRuleEditor : Window
         var save = Controller.AddButton(buttons, "Use rules", Commit);
         save.Background = HudVisual.BrushFrom("#83E4DA");
         save.Foreground = Background;
-        Controller.AddButton(buttons, "Cancel", () => DialogResult = false);
+        Controller.AddButton(buttons, "Cancel", () => Cancelled?.Invoke());
 
         table.ItemsSource = rules;
         table.AutoGenerateColumns = false;
@@ -94,19 +90,19 @@ sealed class StateRuleEditor : Window
         table.SelectionMode = DataGridSelectionMode.Single;
         table.GridLinesVisibility = DataGridGridLinesVisibility.Horizontal;
         table.HeadersVisibility = DataGridHeadersVisibility.Column;
-        table.Columns.Add(Column("When state is", nameof(StateRule.State), 1.15));
-        table.Columns.Add(Column("Display text", nameof(StateRule.Text), 1.35));
+        table.Columns.Add(Column(Loc.T("When state is"), nameof(StateRule.State), 1.15));
+        table.Columns.Add(Column(Loc.T("Display text"), nameof(StateRule.Text), 1.35));
         var colorPicker = new FrameworkElementFactory(typeof(ColorPickerButton));
         colorPicker.SetValue(FrameworkElement.MarginProperty, new Thickness(4, 2, 4, 2));
         colorPicker.SetBinding(ColorPickerButton.HexColorProperty, new Binding(nameof(StateRule.Color)) { Mode = BindingMode.TwoWay });
         table.Columns.Add(new DataGridTemplateColumn
         {
-            Header = "Color", Width = new DataGridLength(126), IsReadOnly = true,
+            Header = Loc.T("Color"), Width = new DataGridLength(126), IsReadOnly = true,
             CellTemplate = new DataTemplate { VisualTree = colorPicker }
         });
         table.Columns.Add(new DataGridComboBoxColumn
         {
-            Header = "Display",
+            Header = Loc.T("Display"),
             Width = new DataGridLength(.9, DataGridLengthUnitType.Star),
             ItemsSource = Enum.GetValues<StatePresentation>(),
             SelectedItemBinding = new Binding(nameof(StateRule.Presentation)) { Mode = BindingMode.TwoWay }
@@ -120,7 +116,7 @@ sealed class StateRuleEditor : Window
         });
         table.Columns.Add(new DataGridTemplateColumn
         {
-            Header = "Show text", Width = new DataGridLength(82), IsReadOnly = true,
+            Header = Loc.T("Show text"), Width = new DataGridLength(82), IsReadOnly = true,
             CellTemplate = new DataTemplate { VisualTree = showText }
         });
         table.AddHandler(ColorPickerButton.ColorPickedEvent, new RoutedEventHandler(OnRuleControlChanged));
@@ -137,8 +133,9 @@ sealed class StateRuleEditor : Window
         RefreshPreview();
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
         timer.Tick += (_, _) => RefreshStates();
-        Closed += (_, _) => timer.Stop();
-        timer.Start();
+        // Poll only while the state rules tab is actually shown.
+        Loaded += (_, _) => timer.Start();
+        Unloaded += (_, _) => timer.Stop();
     }
 
     private void RefreshStates()
@@ -147,7 +144,7 @@ sealed class StateRuleEditor : Window
         foreach (string suggestion in suggestions)
             if (knownStates.Add(suggestion)) stateOptions.Add(suggestion);
 
-        currentState.Text = "Current state · " + (StateRule.Key(current) ?? "No discrete value");
+        currentState.Text = Loc.T("Current state · ") + (StateRule.Key(current) ?? Loc.T("No discrete value"));
         if (Equals(live, current)) return;
         live = current;
         if (table.SelectedItem is null) RefreshPreview();
@@ -171,7 +168,7 @@ sealed class StateRuleEditor : Window
         string key = expression.Trim();
         if (key.Length == 0)
         {
-            notice.Text = "Choose a known state or type a state name.";
+            notice.Text = Loc.T("Choose a known state or type a state name.");
             state.Focus();
             return;
         }
@@ -219,15 +216,15 @@ sealed class StateRuleEditor : Window
         if (!table.CommitEdit(DataGridEditingUnit.Cell, true) || !table.CommitEdit(DataGridEditingUnit.Row, true)) return;
         if (rules.Any(rule => string.IsNullOrWhiteSpace(rule.State) || !ColorPickerButton.IsHexColor(rule.Color)))
         {
-            notice.Text = "Each rule needs a state and a selected color.";
+            notice.Text = Loc.T("Each rule needs a state and a selected color.");
             return;
         }
         if (rules.Select(rule => rule.State.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != rules.Count)
         {
-            notice.Text = "Use one rule per state.";
+            notice.Text = Loc.T("Use one rule per state.");
             return;
         }
         Result = rules.Select(rule => rule.Copy()).ToArray();
-        DialogResult = true;
+        Applied?.Invoke();
     }
 }
