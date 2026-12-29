@@ -11,18 +11,18 @@ using ROBdk97.ScLocalTelemetry.Models;
 
 namespace StarCitizenOverlay;
 
-sealed class TelemetryExplorer : Window
+sealed class TelemetryExplorer : UserControl
 {
     private static readonly Brush Muted = HudVisual.BrushFrom("#B9D0DB");
     private static readonly Brush Accent = HudVisual.BrushFrom("#83E4DA");
     private readonly Feed feed;
     private readonly bool demo;
-    private readonly bool pickField;
+    private bool pickMode;
     private readonly Func<string, object?> sample;
     private readonly StateCatalog? states;
     private readonly TextBox search = new() { MinWidth = 265 };
     private readonly ComboBox category = new() { MinWidth = 140 };
-    private readonly CheckBox receivedOnly = new() { Content = "Receiving only" };
+    private readonly CheckBox receivedOnly = new() { Content = Loc.T("Receiving only") };
     private readonly ListBox list = new() { BorderThickness = new Thickness(0), Background = Brushes.Transparent };
     private readonly TextBlock status = new(), count = new(), name = Controller.Heading("", 22), path = new();
     private readonly TextBlock reading = Controller.Heading("—", 30), availability = new(), chartCaption = new(), exampleLabel = new();
@@ -41,24 +41,42 @@ sealed class TelemetryExplorer : Window
     private FieldRow? Selected => list.SelectedItem as FieldRow;
     public event Action<Widget>? Picked;
 
-    public TelemetryExplorer(Feed feed, bool demo, Func<string, object?> sample, bool pickField, string? initialField,
+    internal bool IsPickField => pickMode;
+
+    /// <summary>Switches the primary action between "Use this field" and "Add as widget".</summary>
+    internal void SetPickField(bool pick)
+    {
+        pickMode = pick;
+        action.Content = Loc.T(pick ? "Use this field" : "Add as widget");
+    }
+
+    /// <summary>Filters, scrolls to and selects the field with the given telemetry path.</summary>
+    internal void FocusField(string path)
+    {
+        preferred = path;
+        if (search.Text.Length > 0) { search.Text = ""; return; }
+        if (receivedOnly.IsChecked == true) { receivedOnly.IsChecked = false; return; }
+        FilterRows();
+        var target = list.Items.OfType<FieldRow>().FirstOrDefault(row => string.Equals(row.Path, path, StringComparison.Ordinal))
+            ?? rows.Values.FirstOrDefault(row => string.Equals(row.Path, path, StringComparison.Ordinal));
+        if (target is not null && !ReferenceEquals(list.SelectedItem, target))
+        {
+            updating = true;
+            list.SelectedItem = target;
+            updating = false;
+            SelectField();
+            list.ScrollIntoView(target);
+        }
+    }
+
+    public TelemetryExplorer(Feed feed, bool demo, Func<string, object?> sample, string? initialField,
         StateCatalog? states = null)
     {
         this.feed = feed;
         this.demo = demo;
         this.sample = sample;
-        this.pickField = pickField;
         this.states = states;
         preferred = initialField ?? "Actor.Vitals.Health";
-        Title = "Telemetry explorer";
-        Width = 1030;
-        Height = 730;
-        MinWidth = 790;
-        MinHeight = 520;
-        WindowStartupLocation = WindowStartupLocation.CenterOwner;
-#pragma warning disable WPF0001
-        ThemeMode = ThemeMode.Dark;
-#pragma warning restore WPF0001
         Background = HudVisual.BrushFrom("#101824");
         Foreground = HudVisual.BrushFrom("#E2F1F6");
         FontFamily = new FontFamily("Segoe UI");
@@ -69,7 +87,7 @@ sealed class TelemetryExplorer : Window
         var heading = new StackPanel { Margin = new Thickness(24, 17, 24, 12) };
         DockPanel.SetDock(heading, Dock.Top);
         root.Children.Add(heading);
-        heading.Children.Add(Controller.Heading(Title, 25));
+        heading.Children.Add(Controller.Heading(Loc.T("Telemetry explorer"), 25));
         status.Foreground = Accent;
         status.Margin = new Thickness(0, 3, 0, 0);
         heading.Children.Add(status);
@@ -83,8 +101,8 @@ sealed class TelemetryExplorer : Window
         var filters = new WrapPanel { Margin = new Thickness(0, 0, 0, 9) };
         DockPanel.SetDock(filters, Dock.Top);
         browser.Children.Add(filters);
-        AddFilter(filters, "Search fields", search);
-        AddFilter(filters, "Category", category);
+        AddFilter(filters, Loc.T("Search fields"), search);
+        AddFilter(filters, Loc.T("Category"), category);
         receivedOnly.Margin = new Thickness(0, 22, 0, 6);
         filters.Children.Add(receivedOnly);
         count.Foreground = Muted;
@@ -100,7 +118,7 @@ sealed class TelemetryExplorer : Window
         var footer = new StackPanel { Margin = new Thickness(20, 9, 20, 11) };
         DockPanel.SetDock(footer, Dock.Bottom);
         detail.Children.Add(footer);
-        action = Controller.AddButton(footer, pickField ? "Use this field" : "Add as widget", () =>
+        action = Controller.AddButton(footer, Loc.T("Add as widget"), () =>
         {
             if (proposed is not null) Picked?.Invoke(proposed with { });
         });
@@ -132,7 +150,7 @@ sealed class TelemetryExplorer : Window
         details.Children.Add(previewHeader);
         DockPanel.SetDock(format, Dock.Right);
         previewHeader.Children.Add(format);
-        previewHeader.Children.Add(Controller.Heading("Widget preview", 16));
+        previewHeader.Children.Add(Controller.Heading(Loc.T("Widget preview"), 16));
         var frame = Controller.PanelFrame(widgetPreview, "#0B131E", new Thickness(1));
         frame.CornerRadius = new CornerRadius(6);
         frame.Height = 106;
@@ -148,9 +166,10 @@ sealed class TelemetryExplorer : Window
         list.SelectionChanged += (_, _) => { if (!updating) SelectField(); };
         format.SelectionChanged += (_, _) => { if (!updating) BuildPreview(); };
         timer.Tick += (_, _) => Refresh();
-        Closed += (_, _) => timer.Stop();
         Refresh();
-        timer.Start();
+        // Poll only while the explorer tab is actually shown.
+        Loaded += (_, _) => timer.Start();
+        Unloaded += (_, _) => timer.Stop();
     }
 
     private static void AddFilter(Panel filters, string title, Control control)
@@ -163,7 +182,7 @@ sealed class TelemetryExplorer : Window
 
     private void Refresh()
     {
-        status.Text = demo ? "Demo mode · sample telemetry" : feed.Status;
+        status.Text = demo ? Loc.T("Demo mode · sample telemetry") : feed.Status;
         bool added = false;
         foreach (var (key, type) in feed.Catalog)
         {
@@ -182,9 +201,9 @@ sealed class TelemetryExplorer : Window
 
         if (added)
         {
-            var active = category.SelectedItem as string ?? "All fields";
+            var active = category.SelectedItem as string ?? AllFields;
             updating = true;
-            category.ItemsSource = new[] { "All fields" }.Concat(rows.Values.Select(row => row.Category).Distinct().Order()).ToArray();
+            category.ItemsSource = new[] { AllFields }.Concat(rows.Values.Select(row => row.Category).Distinct().Order()).ToArray();
             category.SelectedItem = active;
             updating = false;
         }
@@ -192,21 +211,24 @@ sealed class TelemetryExplorer : Window
         UpdateDetail(true);
     }
 
+    /// <summary>Sentinel category entry meaning "no category filter".</summary>
+    private static string AllFields => Loc.T("All fields");
+
     private void FilterRows()
     {
         if (updating) return;
         var selected = Selected;
-        string active = category.SelectedItem as string ?? "All fields";
+        string active = category.SelectedItem as string ?? AllFields;
         string[] terms = search.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var visible = rows.Values.Where(row =>
-                (active == "All fields" || row.Category == active) &&
+                (active == AllFields || row.Category == active) &&
                 (receivedOnly.IsChecked != true || values.GetValueOrDefault(row.Path) is not null) &&
                 terms.All(term => row.SearchText.Contains(term, StringComparison.OrdinalIgnoreCase)))
             .OrderBy(row => row.Path, StringComparer.Ordinal).ToArray();
         int receiving = visible.Count(row => values.GetValueOrDefault(row.Path) is not null);
-        count.Text = visible.Length == 0 ? "No matching fields"
-            : receivedOnly.IsChecked == true ? $"{receiving} fields receiving"
-            : $"{visible.Length} fields  ·  {receiving} receiving";
+        count.Text = visible.Length == 0 ? Loc.T("No matching fields")
+            : receivedOnly.IsChecked == true ? Loc.F("{0} fields receiving", receiving)
+            : Loc.F("{0} fields  ·  {1} receiving", visible.Length, receiving);
         if (visible.SequenceEqual(list.Items.OfType<FieldRow>())) return;
 
         updating = true;
@@ -289,25 +311,25 @@ sealed class TelemetryExplorer : Window
     private void UpdateDetail(bool takeSample)
     {
         var selected = Selected;
-        name.Text = selected?.Label ?? "Select a field";
+        name.Text = selected?.Label ?? Loc.T("Select a field");
         path.Text = selected?.Path ?? "";
         object? value = selected is null ? null : values.GetValueOrDefault(selected.Path);
         reading.Text = FormatValue(value);
-        availability.Text = selected is null ? "Choose a field to inspect its value and widget formats."
-            : selected.Kind + "  ·  " + (value is null ? "No value in the current stream" : demo ? "Demo value" : "Receiving");
+        availability.Text = selected is null ? Loc.T("Choose a field to inspect its value and widget formats.")
+            : selected.Kind + "  ·  " + (value is null ? Loc.T("No value in the current stream") : demo ? Loc.T("Demo value") : Loc.T("Receiving"));
         var names = selected is null || selected.IsNumeric ? [] : states?.Suggestions(selected.Path, selected.Type, value) ?? [];
         knownStates.Visibility = names.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
-        knownStates.Text = "Known states · " + string.Join(", ", names.Take(8)) + (names.Length > 8 ? " …" : "");
+        knownStates.Text = Loc.T("Known states · ") + string.Join(", ", names.Take(8)) + (names.Length > 8 ? " …" : "");
         knownStates.ToolTip = string.Join(", ", names);
         chart.Visibility = chartCaption.Visibility = selected is { IsNumeric: true } ? Visibility.Visible : Visibility.Collapsed;
         if (selected is { IsNumeric: true })
         {
             if (takeSample) chart.Add(Feed.Number(value));
-            chartCaption.Text = chart.HasSamples ? "Recent samples · up to 60 seconds" : "Recent samples · waiting for values";
+            chartCaption.Text = chart.HasSamples ? Loc.T("Recent samples · up to 60 seconds") : Loc.T("Recent samples · waiting for values");
         }
 
         if (widgetVisual is null || selected is null) { exampleLabel.Text = ""; return; }
-        exampleLabel.Text = value is null ? "Preview uses an example value" : demo ? "Preview uses demo telemetry" : "Preview uses live telemetry";
+        exampleLabel.Text = value is null ? Loc.T("Preview uses an example value") : demo ? Loc.T("Preview uses demo telemetry") : Loc.T("Preview uses live telemetry");
         object? rendered = value ?? selected.Example();
         widgetVisual.SetValue(rendered);
     }
@@ -318,7 +340,7 @@ sealed class TelemetryExplorer : Window
         Gauge gauge => $"{gauge.Current:G6} / {gauge.Max:G6}",
         ShieldStatus shields => $"{shields.Level:P0} · {shields.Faces.Count} faces",
         DateTimeOffset time => time.ToLocalTime().ToString("T", CultureInfo.CurrentCulture),
-        bool state => state ? "On" : "Off",
+        bool state => state ? Loc.T("On") : Loc.T("Off"),
         IFormattable integer when value is byte or sbyte or short or ushort or int or uint or long or ulong =>
             integer.ToString("N0", CultureInfo.CurrentCulture),
         _ when Feed.Number(value) is double number => number.ToString("G6", CultureInfo.CurrentCulture),
@@ -334,9 +356,9 @@ sealed class TelemetryExplorer : Window
         public string Category { get; }
         public string SearchText => Path + " " + Label + " " + Category + " " + Kind;
         public bool IsNumeric => Type == typeof(Gauge) || (Type.IsPrimitive && Type != typeof(bool) && Type != typeof(char));
-        public string Kind => Type == typeof(Gauge) ? "Gauge" : Type == typeof(ShieldStatus) ? "Shields"
-            : Type == typeof(bool) ? "Switch" : Type.IsEnum ? "State"
-            : Type == typeof(DateTimeOffset) ? "Time" : IsNumeric ? "Number" : "Text";
+        public string Kind => Type == typeof(Gauge) ? Loc.T("Gauge") : Type == typeof(ShieldStatus) ? Loc.T("Shields")
+            : Type == typeof(bool) ? Loc.T("Switch") : Type.IsEnum ? Loc.T("State")
+            : Type == typeof(DateTimeOffset) ? Loc.T("Time") : IsNumeric ? Loc.T("Number") : Loc.T("Text");
 
         public FieldRow(string path, Type type)
         {
@@ -345,14 +367,14 @@ sealed class TelemetryExplorer : Window
             string[] parts = path.Split('.');
             Category = parts[0] switch
             {
-                "Actor" => "Player", "Vehicle" => "Ship", "Weapons" => "Weapons", "Turret" => "Turret",
-                "ForceFeedback" => "Force feedback", "Events" => "Events", _ => "Stream"
+                "Actor" => Loc.T("Player"), "Vehicle" => Loc.T("Ship"), "Weapons" => Loc.T("Weapons"), "Turret" => Loc.T("Turret"),
+                "ForceFeedback" => Loc.T("Force feedback"), "Events" => Loc.T("Events"), _ => Loc.T("Stream")
             };
             Label = path switch
             {
-                Feed.Ammo => "Countermeasure ammo",
-                Feed.Decoys => "Decoy ammo",
-                Feed.Noise => "Noise ammo",
+                Feed.Ammo => Loc.T("Countermeasure ammo"),
+                Feed.Decoys => Loc.T("Decoy ammo"),
+                Feed.Noise => Loc.T("Noise ammo"),
                 _ when parts.Length >= 3 && parts[^1] is "Current" or "Max" or "Fraction" =>
                     Humanize(parts[^2]) + " · " + Humanize(parts[^1]),
                 _ => Humanize(parts[^1])
@@ -381,8 +403,8 @@ sealed class TelemetryExplorer : Window
         public object Example() => Type == typeof(Gauge) ? new Gauge(72, 100)
             : Type == typeof(ShieldStatus) ? new ShieldStatus(.72f, new ValueList<float>([.83f, .61f, .95f, .42f]))
             : Path.EndsWith(".Fraction", StringComparison.Ordinal) ? .72
-            : IsNumeric ? 42 : Type == typeof(bool) ? true : Type.IsEnum ? Enum.GetValues(Type).GetValue(0) ?? "Example"
-            : Type == typeof(DateTimeOffset) ? DateTimeOffset.Now : "Example";
+            : IsNumeric ? 42 : Type == typeof(bool) ? true : Type.IsEnum ? Enum.GetValues(Type).GetValue(0) ?? Loc.T("Example")
+            : Type == typeof(DateTimeOffset) ? DateTimeOffset.Now : Loc.T("Example");
 
         private static string Humanize(string part) =>
             Regex.Replace(part, "(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ");

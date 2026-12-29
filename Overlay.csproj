@@ -1,7 +1,7 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
-		<TargetFrameworks>net11.0-windows;net10.0-windows</TargetFrameworks>
+		<TargetFrameworks>net11.0-windows</TargetFrameworks>
 		<UseWPF>true</UseWPF>
 		<UseWindowsForms>true</UseWindowsForms>
 		<Nullable>enable</Nullable>
@@ -10,9 +10,12 @@
 	</PropertyGroup>
 	<ItemGroup>
 		<Resource Include="Assets/StarCitizenTelemetryHud.ico" />
+		<EmbeddedResource Include="Templates/flight-hud.json" LogicalName="flight-hud.json" />
+		<EmbeddedResource Update="Localization/Lang.resx" LogicalName="StarCitizenOverlay.Localization.Lang.resources" />
+		<EmbeddedResource Update="Localization/Lang.de.resx" LogicalName="StarCitizenOverlay.Localization.Lang.de.resources" />
 		<None Update="Install.ps1" CopyToPublishDirectory="PreserveNewest" />
-		<PackageReference Include="ROBdk97.ScLocalTelemetry" Version="1.0.1" />
-		<PackageReference Include="NAudio.WinMM" Version="3.3.0" />
-		<PackageReference Include="System.Speech" Version="10.0.0" />
+		<PackageReference Include="ROBdk97.ScLocalTelemetry" Version="1.0.3" />
+		<PackageReference Include="NAudio.WinMM" Version="3.4.0" />
+		<PackageReference Include="System.Speech" Version="11.0.1" />
 	</ItemGroup>
 </Project>

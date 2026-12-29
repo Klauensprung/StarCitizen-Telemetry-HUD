@@ -255,10 +255,37 @@ sealed class GameHotkeys
         return Available(target) ? target : null;
     }
 
+    // Single self-toggling actions, preferred over the state-aware on/off pairs when the game
+    // advertises them. Only ids from GameToggles.Known can reach here; "mastermode" is absent
+    // because NAV and SCM are separate actions with no single toggle.
     private static string? DirectToggle(string id) => id switch
     {
         "lights" => GameActions.LightsController.Lights,
+        "gear" => GameActions.SpaceshipMovement.ToggleLandingSystem,
+        "vtol" => GameActions.SpaceshipMovement.VtolToggle,
+        "decoupled" => GameActions.SpaceshipMovement.IfcsVectorDecouplingToggle,
+        "gsafe" => GameActions.SpaceshipMovement.IfcsToggleGforceSafety,
+        "proximity" => GameActions.SpaceshipMovement.IfcsProximityAssistToggle,
+        "power" => GameActions.SpaceshipPower.PowerToggle,
         "shields" => GameActions.SpaceshipPower.PowerToggleShields,
+        "weapons" => GameActions.SpaceshipPower.PowerToggleWeapons,
+        "engines" => GameActions.SpaceshipPower.PowerToggleThrusters,
+        "doors" => GameActions.SeatGeneral.ToggleAllDoors,
+        "locks" => GameActions.SeatGeneral.ToggleAllDoorlocks,
+        "nightvision" => GameActions.SeatGeneral.LightAmplificationToggle,
+        "speedlimiter" => GameActions.SpaceshipMovement.IfcsSpeedLimiterToggle,
+        "gravitycompensation" => GameActions.SpaceshipMovement.IfcsGravityCompensationToggle,
+        "stability" => GameActions.SpaceshipMovement.IfcsStabilityToggle,
+        "ifcscore" => GameActions.SpaceshipMovement.IfcsCoreToggle,
+        "ifcscommand" => GameActions.SpaceshipMovement.IfcsCommandToggle,
+        "windcompensation" => GameActions.SpaceshipMovement.IfcsWindCompensationToggle,
+        "gimbalslocked" => GameActions.SpaceshipWeapons.WeaponGimbalsStateToggle,
+        "lagpips" => GameActions.SpaceshipWeapons.WeaponPipToggleLeadLag,
+        "singlepips" => GameActions.SpaceshipWeapons.WeaponPipCombinationTypeToggle,
+        "fadingpips" => GameActions.SpaceshipWeapons.WeaponPipFadeToggle,
+        "precisionlines" => GameActions.SpaceshipWeapons.WeaponPipPrecLineToggle,
+        "staggeredfire" => GameActions.SpaceshipWeapons.WeaponStaggeredFireToggle,
+        "magnifiedweaponui" => GameActions.SpaceshipWeapons.WeaponUiScaleToggle,
         _ => null
     };
 

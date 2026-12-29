@@ -63,7 +63,7 @@ sealed class VoiceCommands
     private WaveIn? capture;
     private MemoryStream? audio;
     public VoiceSettings Settings { get; }
-    public string Status { get; private set; } = "Hold F8 to talk.";
+    public string Status { get; private set; } = Loc.T("Hold F8 to talk.");
     public event Action? Changed;
 
     public VoiceCommands(bool demo, CancellationToken shutdown, Func<string, Task<string>> dispatch, string? file = null)
@@ -76,7 +76,7 @@ sealed class VoiceCommands
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
         {
             Settings = new();
-            Status = "Couldn’t load voice settings. " + error.Message;
+            Status = Loc.F("Couldn’t load voice settings. {0}", error.Message);
         }
         timer.Tick += (_, _) =>
         {
@@ -93,14 +93,15 @@ sealed class VoiceCommands
         SetStatus(error ?? IdleStatus());
     }
 
-    private string IdleStatus() => !Settings.Enabled ? "Voice commands are off."
-        : $"Hold {ShortcutLabel(Settings.PushToTalk, Settings.PushToTalkModifiers)} to talk.";
+    private string IdleStatus() => !Settings.Enabled ? Loc.T("Voice commands are off.")
+        : Loc.F("Hold {0} to talk.", ShortcutLabel(Settings.PushToTalk, Settings.PushToTalkModifiers));
 
     private string? ApplyRegistration(bool enabled)
     {
         if (window == IntPtr.Zero || enabled == listeningForKeys) return null;
         if (!RawKeyboard.SetListener(window, enabled))
-            return enabled ? "Windows could not attach background keyboard input." : "Windows could not detach keyboard input.";
+            return enabled ? Loc.T("Windows could not attach background keyboard input.")
+                : Loc.T("Windows could not detach keyboard input.");
         listeningForKeys = enabled;
         input.Reset();
         return null;
@@ -108,7 +109,7 @@ sealed class VoiceCommands
 
     public string? Save()
     {
-        if (!IsPushToTalkKey(Settings.PushToTalk, Settings.PushToTalkModifiers)) return "Choose a key, optionally with Shift or Alt.";
+        if (!IsPushToTalkKey(Settings.PushToTalk, Settings.PushToTalkModifiers)) return Loc.T("Choose a key, optionally with Shift or Alt.");
         bool previous = listeningForKeys;
         string? registrationError = ApplyRegistration(Settings.Enabled);
         if (registrationError is not null) return registrationError;
@@ -125,7 +126,7 @@ sealed class VoiceCommands
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             ApplyRegistration(previous);
-            return "Couldn’t save voice settings. " + error.Message;
+            return Loc.F("Couldn’t save voice settings. {0}", error.Message);
         }
     }
 
@@ -186,7 +187,7 @@ sealed class VoiceCommands
     private void BeginCapture(bool test, string? microphone, VoiceBackend backend, string language)
     {
         if (busy) return;
-        if (Settings.Bindings.Count == 0) { SetStatus("Add a phrase binding before recording."); return; }
+        if (Settings.Bindings.Count == 0) { SetStatus(Loc.T("Add a phrase binding before recording.")); return; }
         busy = true;
         testing = test;
         discardTest = false;
@@ -200,7 +201,7 @@ sealed class VoiceCommands
             if (selected is null)
             {
                 busy = false;
-                SetStatus("The selected microphone is unavailable. Choose another input.");
+                SetStatus(Loc.T("The selected microphone is unavailable. Choose another input."));
                 return;
             }
             audio = new MemoryStream();
@@ -220,13 +221,14 @@ sealed class VoiceCommands
             capture.StartRecording();
             started = Stopwatch.GetTimestamp();
             timer.Start();
-            SetStatus(test ? "Testing microphone · say a configured phrase, then click Finish test."
-                : "Listening · release the push-to-talk key to run the command.");
+            SetStatus(test
+                ? Loc.T("Testing microphone · say a configured phrase, then click Finish test.")
+                : Loc.T("Listening · release the push-to-talk key to run the command."));
         }
         catch (Exception error)
         {
             CleanupRecording();
-            SetStatus("Couldn’t start the microphone. " + error.Message);
+            SetStatus(Loc.F("Couldn’t start the microphone. {0}", error.Message));
         }
     }
 
@@ -237,7 +239,7 @@ sealed class VoiceCommands
         catch (Exception error)
         {
             CleanupRecording();
-            SetStatus("Couldn’t stop the microphone. " + error.Message);
+            SetStatus(Loc.F("Couldn’t stop the microphone. {0}", error.Message));
         }
     }
 
@@ -260,20 +262,20 @@ sealed class VoiceCommands
         }
         CleanupRecording();
         if (shutdown.IsCancellationRequested || canceled || (!test && !Settings.Enabled)) return;
-        if (args.Exception is not null) { ReportResult(false, "Microphone error. " + args.Exception.Message); return; }
+        if (args.Exception is not null) { ReportResult(false, Loc.F("Microphone error. {0}", args.Exception.Message)); return; }
         if (samples.Length < AudioFormat.AverageBytesPerSecond / 5)
         {
-            ReportResult(false, test ? "The microphone returned too little audio. Try again and speak before finishing." : IdleStatus());
+            ReportResult(false, test ? Loc.T("The microphone returned too little audio. Try again and speak before finishing.") : IdleStatus());
             return;
         }
         if (peak < .002)
         {
-            ReportResult(false, "No usable microphone signal. Check the selected input, mute switch, and Windows input volume.");
+            ReportResult(false, Loc.T("No usable microphone signal. Check the selected input, mute switch, and Windows input volume."));
             return;
         }
 
         busy = true;
-        SetStatus("Audio received · recognizing…");
+        SetStatus(Loc.F("Audio received · recognizing with {0}…", recordingLanguage));
         try
         {
             using var wav = new MemoryStream();
@@ -283,28 +285,37 @@ sealed class VoiceCommands
             var backend = recordingBackend;
             var language = recordingLanguage;
             var phrases = Settings.Bindings.Select(binding => binding.Phrase).ToArray();
-            string? text = backend == VoiceBackend.Voicebox
-                ? await TranscribeVoiceboxAsync(clip, language, shutdown)
-                : await Task.Run(() => RecognizeWindows(clip, language, phrases, test ? 0f : .70f), shutdown);
+            string? text;
+            float confidence = 1f;
+            if (backend == VoiceBackend.Voicebox)
+                text = await TranscribeVoiceboxAsync(clip, language, shutdown);
+            else
+                (text, confidence) = await Task.Run(() => RecognizeWindows(clip, language, phrases), shutdown) ?? (null, 0f);
             if (shutdown.IsCancellationRequested || (!test && !Settings.Enabled)) return;
             var matched = Match(text, Settings.Bindings);
-            if (matched is null)
+            if (matched is not null && confidence < (test ? 0f : .70f))
             {
-                ReportResult(false, string.IsNullOrWhiteSpace(text) ? "Audio received, but no configured phrase was recognized."
-                    : $"Heard “{text.Trim()}” · no matching phrase.");
+                ReportResult(false, Loc.F("Heard “{0}” but confidence was only {1:P0} · command not run.", matched.Phrase, confidence));
                 return;
             }
-            ReportResult(true, test ? $"Recognized “{matched.Phrase}” · test only." : await dispatch(matched.Action));
+            if (matched is null)
+            {
+                ReportResult(false, string.IsNullOrWhiteSpace(text)
+                    ? Loc.T("Audio received, but nothing was recognized.")
+                    : Loc.F("Heard “{0}” · no matching phrase.", text.Trim()));
+                return;
+            }
+            ReportResult(true, test ? Loc.F("Recognized “{0}” · test only.", matched.Phrase) : await dispatch(matched.Action));
         }
         catch (HttpRequestException error)
         {
-            ReportResult(false, "Voicebox unavailable on 127.0.0.1:17493. " + error.Message);
+            ReportResult(false, Loc.F("Voicebox unavailable on 127.0.0.1:17493. {0}", error.Message));
         }
         catch (OperationCanceledException)
         {
-            if (!shutdown.IsCancellationRequested) ReportResult(false, "Voice recognition timed out.");
+            if (!shutdown.IsCancellationRequested) ReportResult(false, Loc.T("Voice recognition timed out."));
         }
-        catch (Exception error) { ReportResult(false, "Voice recognition failed. " + error.Message); }
+        catch (Exception error) { ReportResult(false, Loc.F("Voice recognition failed. {0}", error.Message)); }
         finally { busy = false; }
     }
 
@@ -415,12 +426,31 @@ sealed class VoiceCommands
         return string.Join(" ", builder.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries));
     }
 
-    internal static string? RecognizeWindows(byte[] clip, string language, string[] phrases, float minimumConfidence = .70f)
+    internal static string[] InstalledLanguages()
+    {
+        try
+        {
+            return SpeechRecognitionEngine.InstalledRecognizers()
+                .Select(item => item.Culture.Name)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+        }
+        catch (Exception) { return []; }
+    }
+
+    /// <summary>
+    /// Recognizes <paramref name="clip"/> with the Windows recognizer for <paramref name="language"/>.
+    /// Returns the heard text plus the recognizer's confidence, or null when no audio was recognized,
+    /// so callers can tell apart "nothing heard", "heard but unmatched" and "heard but unsure".
+    /// </summary>
+    internal static (string? Text, float Confidence)? RecognizeWindows(byte[] clip, string language, string[] phrases)
     {
         var recognizers = SpeechRecognitionEngine.InstalledRecognizers();
         var recognizer = recognizers.FirstOrDefault(item => item.Culture.Name.Equals(language, StringComparison.OrdinalIgnoreCase))
             ?? recognizers.FirstOrDefault(item => item.Culture.TwoLetterISOLanguageName.Equals(language, StringComparison.OrdinalIgnoreCase))
-            ?? throw new InvalidOperationException("No Windows recognizer for " + language + ".");
+            ?? throw new InvalidOperationException(Loc.F("No Windows recognizer for {0}. Installed: {1}",
+                language, string.Join(", ", recognizers.Select(item => item.Culture.Name))));
         using var engine = new SpeechRecognitionEngine(recognizer);
         var choices = new Choices(phrases.Select(Normalize).Where(phrase => phrase.Length > 0).Distinct().ToArray());
         var grammar = new GrammarBuilder { Culture = recognizer.Culture };
@@ -429,7 +459,7 @@ sealed class VoiceCommands
         using var audio = new MemoryStream(clip);
         engine.SetInputToWaveStream(audio);
         var result = engine.Recognize(TimeSpan.FromSeconds(2));
-        return result is not null && result.Confidence >= minimumConfidence ? result.Text : null;
+        return result is null ? null : (result.Text, result.Confidence);
     }
 
     internal static async Task<string?> TranscribeVoiceboxAsync(byte[] clip, string language, CancellationToken token,

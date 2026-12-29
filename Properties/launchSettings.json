@@ -1,0 +1,19 @@
+{
+  "profiles": {
+    "StarCitizenOverlay": {
+      "commandName": "Project"
+    },
+    "Demo (sample telemetry)": {
+      "commandName": "Project",
+      "commandLineArgs": "--demo"
+    },
+    "Demo + Explorer": {
+      "commandName": "Project",
+      "commandLineArgs": "--demo --explorer"
+    },
+    "Explorer": {
+      "commandName": "Project",
+      "commandLineArgs": "--explorer"
+    }
+  }
+}

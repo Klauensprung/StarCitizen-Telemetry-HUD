@@ -9,7 +9,7 @@ using ROBdk97.ScLocalTelemetry.Actions;
 
 namespace StarCitizenOverlay;
 
-sealed class HotkeyWindow : Window
+sealed class HotkeyPanel : UserControl
 {
     private sealed record Choice(string Id, string Label);
     private sealed record Row(GameKey Binding, string Shortcut, string Mode, string Action, string Status);
@@ -24,18 +24,9 @@ sealed class HotkeyWindow : Window
     private ModifierKeys modifiers;
     private Key key;
 
-    public HotkeyWindow(GameHotkeys hotkeys, Action? openVoice = null)
+    public HotkeyPanel(GameHotkeys hotkeys)
     {
         this.hotkeys = hotkeys;
-        Title = "Hotkeys";
-        Width = 795;
-        Height = 570;
-        MinWidth = 590;
-        MinHeight = 410;
-        WindowStartupLocation = WindowStartupLocation.CenterOwner;
-#pragma warning disable WPF0001
-        ThemeMode = ThemeMode.Dark;
-#pragma warning restore WPF0001
         Background = HudVisual.BrushFrom("#101824");
         Foreground = HudVisual.BrushFrom("#E2F1F6");
         FontFamily = new FontFamily("Segoe UI");
@@ -45,8 +36,6 @@ sealed class HotkeyWindow : Window
         var header = new StackPanel();
         DockPanel.SetDock(header, Dock.Top);
         root.Children.Add(header);
-        header.Children.Add(Controller.Heading("Hotkeys", 24));
-        if (openVoice is not null) Controller.AddButton(header, "Voice commands", openVoice);
         status.Foreground = HudVisual.BrushFrom("#83E4DA");
         status.Margin = new Thickness(0, 6, 0, 7);
         header.Children.Add(status);
@@ -58,7 +47,7 @@ sealed class HotkeyWindow : Window
         });
         header.Children.Add(new TextBlock
         {
-            Text = "Overlay controls   Ctrl+Alt+F9  Toggle drag  ·  Ctrl+Alt+F10  Toggle visibility",
+            Text = Loc.T("Overlay controls   Ctrl+Alt+F9  Toggle drag  ·  Ctrl+Alt+F10  Toggle visibility"),
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 12)
         });
         header.Children.Add(Controller.Heading("Game actions", 17));
@@ -69,7 +58,7 @@ sealed class HotkeyWindow : Window
         AddField(editor, "Press a key combination", chord);
         var add = Controller.AddButton(editor, "Add binding", Add);
         add.VerticalAlignment = VerticalAlignment.Bottom;
-        chord.ToolTip = "Focus this field and press Ctrl or Alt with another key.";
+        chord.ToolTip = Loc.T("Focus this field and press Ctrl or Alt with another key.");
         chord.PreviewKeyDown += Capture;
         mode.SelectionChanged += (_, _) => LoadChoices();
         mode.SelectedItem = GameKeyMode.Toggle;
@@ -89,7 +78,7 @@ sealed class HotkeyWindow : Window
         footer.Children.Add(result);
         footer.Children.Add(new TextBlock
         {
-            Text = "Game actions run only while Star Citizen is the foreground window.",
+            Text = Loc.T("Game actions run only while Star Citizen is the foreground window."),
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0)
         });
 
@@ -108,18 +97,19 @@ sealed class HotkeyWindow : Window
             LoadChoices();
             Refresh();
         };
-        Closed += (_, _) => timer.Stop();
         Refresh();
-        timer.Start();
+        // Poll only while the hotkeys tab is actually shown.
+        Loaded += (_, _) => timer.Start();
+        Unloaded += (_, _) => timer.Stop();
     }
 
     private static void AddColumn(GridView grid, string title, string property, double width) =>
-        grid.Columns.Add(new GridViewColumn { Header = title, Width = width, DisplayMemberBinding = new System.Windows.Data.Binding(property) });
+        grid.Columns.Add(new GridViewColumn { Header = Loc.T(title), Width = width, DisplayMemberBinding = new System.Windows.Data.Binding(property) });
 
     private static void AddField(Panel panel, string title, Control control)
     {
         var stack = new StackPanel { Margin = new Thickness(0, 0, 9, 5) };
-        stack.Children.Add(new Label { Content = title, Target = control, Padding = new Thickness(0, 0, 0, 4) });
+        stack.Children.Add(new Label { Content = Loc.T(title), Target = control, Padding = new Thickness(0, 0, 0, 4) });
         stack.Children.Add(control);
         panel.Children.Add(stack);
     }
@@ -149,7 +139,7 @@ sealed class HotkeyWindow : Window
         var held = Keyboard.Modifiers;
         if ((held & (ModifierKeys.Control | ModifierKeys.Alt)) == 0 || held.HasFlag(ModifierKeys.Windows))
         {
-            notice.Text = "Use Ctrl or Alt with another key. Shift is optional.";
+            notice.Text = Loc.T("Use Ctrl or Alt with another key. Shift is optional.");
             return;
         }
         key = pressed;
@@ -162,7 +152,7 @@ sealed class HotkeyWindow : Window
     {
         if (action.SelectedItem is not Choice choice || mode.SelectedItem is not GameKeyMode selected || key == Key.None)
         {
-            notice.Text = "Choose an action and enter a key combination.";
+            notice.Text = Loc.T("Choose an action and enter a key combination.");
             return;
         }
         string? error = hotkeys.Add(new GameKey(selected, choice.Id, modifiers, key));
@@ -180,10 +170,10 @@ sealed class HotkeyWindow : Window
         status.Text = hotkeys.Status;
         result.Text = hotkeys.LastResult;
         var selection = (bindings.SelectedItem as Row)?.Binding;
-        var rows = hotkeys.Bindings.Select(binding => new Row(binding, binding.Shortcut, binding.Mode.ToString(),
-            binding.Description, hotkeys.IsRegistered(binding) ? "Registered" :
-            hotkeys.IsAdvertised(binding) ? "Key unavailable" :
-            hotkeys.ActionsAvailable ? "Not advertised" : "Inactive")).ToArray();
+        var rows = hotkeys.Bindings.Select(binding => new Row(binding, binding.Shortcut, Loc.T(binding.Mode.ToString()),
+            binding.Description, hotkeys.IsRegistered(binding) ? Loc.T("Registered") :
+            hotkeys.IsAdvertised(binding) ? Loc.T("Key unavailable") :
+            hotkeys.ActionsAvailable ? Loc.T("Not advertised") : Loc.T("Inactive"))).ToArray();
         if (rows.SequenceEqual(bindings.Items.OfType<Row>())) return;
         bindings.ItemsSource = rows;
         bindings.SelectedItem = rows.FirstOrDefault(row => row.Binding == selection);
