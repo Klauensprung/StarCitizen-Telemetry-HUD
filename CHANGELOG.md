@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-30
 
 ### Added
 
@@ -38,4 +38,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed jumpy snapping: vertical drags now snap against vertical edges (previously they used horizontal targets from other widgets), and the grid acts as a small magnet instead of forcing every position onto 10 px steps.
 - `Install.ps1` and README referenced the removed `net10.0-windows` target; both updated to the .NET 11 workflow.
 
-[Unreleased]: https://github.com/ROBdk97/StarCitizen-Telemetry-HUD/commits/main
+[1.0.0]: https://github.com/ROBdk97/StarCitizen-Telemetry-HUD/releases/tag/v1.0.0
