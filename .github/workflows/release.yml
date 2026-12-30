@@ -1,0 +1,149 @@
+﻿name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to release (e.g. v1.2.0)'
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  APP_NAME: StarCitizenTelemetryHud
+  EXE_NAME: StarCitizenOverlay.exe
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Resolve tag
+        id: tag
+        shell: pwsh
+        run: |
+          $tag = if ('${{ github.event_name }}' -eq 'workflow_dispatch') { '${{ inputs.tag }}' } else { '${{ github.ref_name }}' }
+          $version = $tag.TrimStart('v')
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+          $pre = if ($version -match '-') { 'true' } else { 'false' }
+          "prerelease=$pre" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Publish (self-contained, single file)
+        shell: pwsh
+        run: |
+          $v = '${{ steps.tag.outputs.version }}'
+          $numeric = ($v -split '-')[0]
+          dotnet publish Overlay.csproj -c Release -r win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -p:DebugType=none `
+            -p:Version=$v -p:FileVersion=$numeric -p:AssemblyVersion=$numeric `
+            -o publish/win-x64
+
+      - name: Package artifacts
+        id: pkg
+        shell: pwsh
+        run: |
+          $v = '${{ steps.tag.outputs.version }}'
+          New-Item -ItemType Directory -Force dist | Out-Null
+          @"
+          Star Citizen Telemetry HUD $v
+          ==============================
+
+          Quick start
+          1. Extract this ZIP to any folder.
+          2. Double-click $env:EXE_NAME to run it directly
+             (no .NET installation required).
+
+          Optional: install to your user profile with Start Menu shortcut
+            Right-click Install.ps1 -> "Run with PowerShell"
+
+          If Windows SmartScreen warns you, click "More info" -> "Run anyway".
+          "@ | Set-Content publish/win-x64/README.txt -Encoding UTF8
+
+          $zip = "dist/$env:APP_NAME-$v-win-x64.zip"
+          Compress-Archive -Path publish/win-x64/* -DestinationPath $zip
+          Copy-Item "publish/win-x64/$env:EXE_NAME" "dist/$env:APP_NAME-$v-win-x64.exe"
+
+          Get-ChildItem dist -File | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$h  $($_.Name)"
+          } | Set-Content dist/SHA256SUMS.txt -Encoding ASCII
+
+      - name: Build release notes
+        shell: pwsh
+        run: |
+          $tag = '${{ steps.tag.outputs.tag }}'
+          $v = '${{ steps.tag.outputs.version }}'
+          $prev = git describe --tags --abbrev=0 "$tag^" 2>$null
+
+          # Extract this version's section from CHANGELOG.md (Keep a Changelog format)
+          $notes = $null
+          if (Test-Path CHANGELOG.md) {
+            $lines = Get-Content CHANGELOG.md -Encoding UTF8
+            $esc = [regex]::Escape($v)
+            $begin = ($lines | Select-String -Pattern "^##\s*\[?v?$esc\]?(\s|$)" | Select-Object -First 1).LineNumber
+            if ($begin) {
+              $rest = $lines[$begin..($lines.Count - 1)]
+              $stop = ($rest | Select-String -Pattern '^##\s' | Select-Object -First 1).LineNumber
+              $section = if ($stop) { $rest[0..($stop - 2)] } else { $rest }
+              # drop link reference definitions like "[1.0.0]: https://..."
+              $notes = ($section | Where-Object { $_ -notmatch '^\[[^\]]+\]:\s*http' }) -join "`n"
+              $notes = $notes.Trim()
+            }
+          }
+          if (-not $notes) {
+            Write-Host "::warning::No CHANGELOG.md section for $v found, falling back to git log"
+            $range = if ($prev) { "$prev..$tag" } else { $tag }
+            $notes = (git log $range --pretty=format:'- %s (%h)' --no-merges) -join "`n"
+          }
+
+          $compare = if ($prev) { "`n`n**Full diff:** https://github.com/${{ github.repository }}/compare/$prev...$tag" } else { '' }
+
+          @"
+          ## Download
+
+          | File | Description |
+          |------|-------------|
+          | **$env:APP_NAME-$v-win-x64.zip** | Recommended. Extract and run ``$env:EXE_NAME``. Includes the installer script. |
+          | $env:APP_NAME-$v-win-x64.exe | Standalone executable, just download and run. |
+          | SHA256SUMS.txt | Checksums to verify your download. |
+
+          Windows 10/11 x64. No .NET runtime installation needed.
+
+          > If SmartScreen shows a warning, click **More info -> Run anyway**.
+
+          ## What's new
+
+          $notes$compare
+          "@ | Set-Content release-notes.md -Encoding UTF8
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APP_NAME }}-${{ steps.tag.outputs.version }}
+          path: dist/*
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          name: Star Citizen Telemetry HUD ${{ steps.tag.outputs.tag }}
+          body_path: release-notes.md
+          prerelease: ${{ steps.tag.outputs.prerelease }}
+          files: dist/*
